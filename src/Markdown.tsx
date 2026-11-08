@@ -1,4 +1,4 @@
-import { CardMedia } from "@mui/material";
+import { Box, CardMedia } from "@mui/material";
 
 import { marked } from "marked";
 import parse, {
@@ -10,14 +10,19 @@ import parse, {
 } from "html-react-parser";
 
 import { Tweet } from "react-twitter-widgets";
+
+import TweetPrintCard from "./TweetPrintCard";
 // Set options
 marked.use({
   async: false,
 });
 
 const Markdown = (props: { md: string }) => {
+  // ProtoPedia API v2 joins the markdown lines with <br>, so "# title<br><br>text"
+  // would be parsed as one heading/paragraph. Restore the line breaks first.
+  const md = props.md.replace(/<br\s*\/?>/gi, "\n");
   // parse md text to html text
-  const html_str = marked.parse(props.md) as string;
+  const html_str = marked.parse(md, { async: false, breaks: true }) as string;
   // html text -> react nodes
 
   const options: HTMLReactParserOptions = {
@@ -35,9 +40,18 @@ const Markdown = (props: { md: string }) => {
       ) {
         console.log(`href: ${node.attribs.href}`);
         const ss = node.attribs.href.split("/");
-        const tweet_id = ss[ss.length - 1];
+        const tweet_id =
+          node.attribs.href.match(/status\/(\d+)/)?.[1] ?? ss[ss.length - 1];
         console.log(`tweet_id: ${tweet_id}`);
-        return <Tweet tweetId={tweet_id} />;
+        // the widget is for the screen, the static card is for printing
+        return (
+          <>
+            <Box className="tweet-embed">
+              <Tweet tweetId={tweet_id} />
+            </Box>
+            <TweetPrintCard tweetId={tweet_id} url={node.attribs.href} />
+          </>
+        );
       }
 
       // link

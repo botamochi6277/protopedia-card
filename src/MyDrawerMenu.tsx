@@ -1,10 +1,6 @@
 import {
   Button,
   IconButton,
-  FormControl,
-  FormLabel,
-  Radio,
-  RadioGroup,
   List,
   Divider,
   ListItem,
@@ -15,12 +11,11 @@ import {
   Alert,
   Checkbox,
 } from "@mui/material";
-import { Theme, Breakpoint, CSSObject, styled } from "@mui/material/styles";
+import { Theme, CSSObject, styled } from "@mui/material/styles";
 import MuiDrawer from "@mui/material/Drawer";
 // icons
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import HeightIcon from "@mui/icons-material/Height";
 import ImageIcon from "@mui/icons-material/Image";
 import LabelIcon from "@mui/icons-material/Label";
 import PrintIcon from "@mui/icons-material/Print";
@@ -76,8 +71,6 @@ type MyDrawerMenuProps = {
   setPrototypeData: (data: any) => void;
   notification: NotificationItem;
   setNotification: (obj: NotificationItem) => void;
-  containerWidth: Breakpoint;
-  setContainerWidth: (bp: Breakpoint) => void;
   featuredImgVisibility: boolean;
   setFeaturedImgVisibility: (b: boolean) => void;
   viewCounterVisibility: boolean;
@@ -86,6 +79,7 @@ type MyDrawerMenuProps = {
   setGoodCounterVisibility: (b: boolean) => void;
   footerVisibility: boolean;
   setFooterVisibility: (b: boolean) => void;
+  totalPages: number;
 };
 
 type OpenObj = {
@@ -96,7 +90,7 @@ const Drawer = styled(
   MuiDrawer, // component
   {
     shouldForwardProp: (prop) => prop !== "open",
-  } // [options]
+  }, // [options]
 )(
   ({ theme }) => ({
     width: drawerWidth,
@@ -119,7 +113,7 @@ const Drawer = styled(
         },
       },
     ],
-  }) //styles
+  }), //styles
 );
 
 const MyDrawerMenu = (props: MyDrawerMenuProps) => {
@@ -190,7 +184,7 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
             <ArticleIcon />
           </ListItemIcon>
           <Pagination
-            count={3}
+            count={props.totalPages}
             page={props.pageNumber}
             onChange={(_, v) => props.setPageNumber(v)}
             sx={{
@@ -224,34 +218,6 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
         </ListItem>
       </List>
 
-      <Divider />
-      {/* Card width radio */}
-      <List>
-        <ListItem key="card width item">
-          <ListItemIcon>
-            <HeightIcon sx={{ transform: "rotate(90deg)" }} />
-          </ListItemIcon>
-
-          <FormControl
-            sx={{
-              display: props.open ? "inherit" : "none",
-            }}
-          >
-            <FormLabel>Card width</FormLabel>
-            <RadioGroup
-              row
-              value={props.containerWidth}
-              onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                props.setContainerWidth(event.target.value as Breakpoint);
-              }}
-            >
-              <FormControlLabel value={"xs"} control={<Radio />} label="xs" />
-              <FormControlLabel value={"sm"} control={<Radio />} label="sm" />
-              <FormControlLabel value={"md"} control={<Radio />} label="md" />
-            </RadioGroup>
-          </FormControl>
-        </ListItem>
-      </List>
       <Divider />
       <List>
         <ListItem key={"feature image selector"}>
@@ -302,7 +268,6 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
             label={`Good counter`}
           />
         </ListItem>
-
       </List>
       <Divider />
       <List>

@@ -1,18 +1,17 @@
 import * as React from "react";
-import { Breakpoint, Container, Box } from "@mui/material";
+import { Box } from "@mui/material";
 
-import PrototypeCard from "./PrototypeCard";
-import SystemStructureCard from "./SystemStructureCard";
-import StoryCard from "./StoryCard";
 import MyDrawerMenu from "./MyDrawerMenu";
+import PrintPreview from "./PrintPreview";
+import PrintStyles from "./PrintStyles";
 import theme from "./theme";
 
 const App = () => {
   // params
   const [drawerIsOpened, setDrawerIsOpened] = React.useState(true);
-  const [maxWidth, setMaxWidth] = React.useState<Breakpoint>("sm");
 
   const [pageNumber, setPageNumber] = React.useState(1);
+  const [totalPages, setTotalPages] = React.useState(1);
   const [notification, setNotification] = React.useState<NotificationItem>({
     status: 0,
     msg: "",
@@ -84,6 +83,7 @@ const App = () => {
 
   return (
     <Box sx={{ display: "flex" }}>
+      <PrintStyles />
       <MyDrawerMenu
         drawerWidth={drawerWidth}
         theme={theme}
@@ -94,8 +94,6 @@ const App = () => {
         notification={notification}
         setNotification={setNotification}
         setPrototypeData={parseProtoTypeRawData}
-        containerWidth={maxWidth}
-        setContainerWidth={setMaxWidth}
         featuredImgVisibility={featuredImgVisibility}
         setFeaturedImgVisibility={setFeaturedImgVisibility}
         viewCounterVisibility={viewCounterVisibility}
@@ -104,27 +102,20 @@ const App = () => {
         setGoodCounterVisibility={setGoodCounterVisibility}
         footerVisibility={footerVisibility}
         setFooterVisibility={(v: boolean) => setFooterVisibility(v)}
+        totalPages={totalPages}
       />
 
-      <Container maxWidth={maxWidth}>
-        <Box component="main" sx={{ flexGrow: 1 }}>
-          {pageNumber === 1 ? (
-            <PrototypeCard
-              prototypeData={prototypeData}
-              featuredImgVisibility={featuredImgVisibility}
-              viewCounterVisibility={viewCounterVisibility}
-              goodCounterVisibility={goodCounterVisibility}
-              footerVisibility={footerVisibility}
-            />
-          ) : null}
-          {pageNumber === 2 ? (
-            <SystemStructureCard prototypeData={prototypeData} />
-          ) : null}
-          {pageNumber === 3 ? (
-            <StoryCard prototypeData={prototypeData} />
-          ) : null}
-        </Box>
-      </Container>
+      <Box component="main" sx={{ flexGrow: 1 }}>
+        <PrintPreview
+          prototypeData={prototypeData}
+          featuredImgVisibility={featuredImgVisibility}
+          viewCounterVisibility={viewCounterVisibility}
+          goodCounterVisibility={goodCounterVisibility}
+          footerVisibility={footerVisibility}
+          pageNumber={pageNumber}
+          onTotalPages={setTotalPages}
+        />
+      </Box>
     </Box>
   );
 };
