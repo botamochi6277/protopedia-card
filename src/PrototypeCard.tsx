@@ -229,10 +229,23 @@ function PrototypeCard(props: {
           {prototypeData.summary}
         </Typography>
 
-        <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1}>
-          {material_chips}
-          {tag_chips}
-        </Stack>
+        {/* materials and tags are separate paragraphs */}
+        {material_chips.length > 0 ? (
+          <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1}>
+            {material_chips}
+          </Stack>
+        ) : null}
+        {tag_chips.length > 0 ? (
+          <Stack
+            direction="row"
+            useFlexGap
+            flexWrap="wrap"
+            spacing={1}
+            sx={{ mt: material_chips.length > 0 ? 1 : 0 }}
+          >
+            {tag_chips}
+          </Stack>
+        ) : null}
       </CardContent>
 
       {props.footerVisibility ? <Footer /> : null}

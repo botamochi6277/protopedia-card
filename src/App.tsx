@@ -25,6 +25,7 @@ const App = () => {
     React.useState(true); // default show
 
   const [footerVisibility, setFooterVisibility] = React.useState(false);
+  const [pageNumberVisibility, setPageNumberVisibility] = React.useState(true); // default show
 
   const [prototypeData, setPrototypeData] = React.useState({
     name: "ｽﾀﾝﾃﾞｨﾝｸﾞ ｽﾀｯｸﾁｬﾝ",
@@ -83,7 +84,7 @@ const App = () => {
 
   return (
     <Box sx={{ display: "flex" }}>
-      <PrintStyles />
+      <PrintStyles pageNumberVisibility={pageNumberVisibility} />
       <MyDrawerMenu
         drawerWidth={drawerWidth}
         theme={theme}
@@ -102,6 +103,8 @@ const App = () => {
         setGoodCounterVisibility={setGoodCounterVisibility}
         footerVisibility={footerVisibility}
         setFooterVisibility={(v: boolean) => setFooterVisibility(v)}
+        pageNumberVisibility={pageNumberVisibility}
+        setPageNumberVisibility={setPageNumberVisibility}
         totalPages={totalPages}
       />
 
@@ -112,6 +115,7 @@ const App = () => {
           viewCounterVisibility={viewCounterVisibility}
           goodCounterVisibility={goodCounterVisibility}
           footerVisibility={footerVisibility}
+          pageNumberVisibility={pageNumberVisibility}
           pageNumber={pageNumber}
           onTotalPages={setTotalPages}
         />

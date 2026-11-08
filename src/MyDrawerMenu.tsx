@@ -18,6 +18,7 @@ import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import ImageIcon from "@mui/icons-material/Image";
 import LabelIcon from "@mui/icons-material/Label";
+import NumbersIcon from "@mui/icons-material/Numbers";
 import PrintIcon from "@mui/icons-material/Print";
 import UpdateIcon from "@mui/icons-material/Update";
 import ArticleIcon from "@mui/icons-material/Article";
@@ -79,6 +80,8 @@ type MyDrawerMenuProps = {
   setGoodCounterVisibility: (b: boolean) => void;
   footerVisibility: boolean;
   setFooterVisibility: (b: boolean) => void;
+  pageNumberVisibility: boolean;
+  setPageNumberVisibility: (b: boolean) => void;
   totalPages: number;
 };
 
@@ -285,6 +288,22 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
               />
             }
             label={"footer"}
+          />
+        </ListItem>
+        <ListItem key="page number item">
+          <ListItemIcon>
+            <NumbersIcon />
+          </ListItemIcon>
+          <FormControlLabel
+            control={
+              <Switch
+                checked={props.pageNumberVisibility}
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                  props.setPageNumberVisibility(event.target.checked);
+                }}
+              />
+            }
+            label={"page number"}
           />
         </ListItem>
       </List>

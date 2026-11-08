@@ -5,13 +5,13 @@ import { GlobalStyles } from "@mui/material";
 export const PAGE_WIDTH = "186mm"; // 210mm - 12mm * 2
 export const PAGE_HEIGHT = "273mm"; // 297mm - 12mm * 2
 export const PAGE_MARGIN = "12mm";
-export const PAGE_GAP = "16px"; // gap between the papers in the preview
+export const PAGE_GAP = "32px"; // gap between the papers in the preview
 
 // blocks that must not be split by a page break
 export const PAGE_UNIT_SELECTOR =
   "p, li, h1, h2, h3, h4, h5, h6, img, pre, blockquote, table, .tweet-print, .MuiCardMedia-root";
 
-const PrintStyles = () => (
+const PrintStyles = (props: { pageNumberVisibility: boolean }) => (
   <GlobalStyles
     styles={{
       // twitter: widget on the screen, static card in the preview and the print
@@ -23,11 +23,15 @@ const PrintStyles = () => (
         size: "A4",
         margin: PAGE_MARGIN,
         // page numbers, same as the labels of the preview
-        "@bottom-center": {
-          content: 'counter(page) " / " counter(pages)',
-          fontSize: "8pt",
-          color: "#757575",
-        },
+        ...(props.pageNumberVisibility
+          ? {
+              "@bottom-center": {
+                content: 'counter(page) " / " counter(pages)',
+                fontSize: "8pt",
+                color: "#757575",
+              },
+            }
+          : {}),
       },
 
       "@media print": {

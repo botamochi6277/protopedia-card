@@ -13,6 +13,7 @@ type PrintPreviewProps = {
   viewCounterVisibility: boolean;
   goodCounterVisibility: boolean;
   footerVisibility: boolean;
+  pageNumberVisibility: boolean;
   pageNumber: number; // the page to scroll to
   onTotalPages: (n: number) => void;
 };
@@ -29,6 +30,7 @@ const Sheet = (props: {
   deps: unknown[];
   firstPage: number; // page number of its first paper
   totalPages: number;
+  pageNumberVisibility: boolean;
   onPages: (pages: number) => void;
 }) => {
   const ref = React.useRef<HTMLDivElement>(null);
@@ -50,34 +52,69 @@ const Sheet = (props: {
         margin: `0 auto ${PAGE_GAP}`,
       }}
     >
+      {/* papers: white background of each page */}
       {Array.from({ length: pages }, (_, k) => (
         <Box
           className="print-paper"
-          key={k}
+          key={`paper-${k}`}
           id={`print-page-${props.firstPage + k}`}
           sx={{
             position: "absolute",
+            boxSizing: "border-box",
             left: 0,
             top: `calc(${PAPER_PERIOD} * ${k})`,
             width: `calc(${PAGE_WIDTH} + ${PAGE_MARGIN} * 2)`,
             height: PAPER_HEIGHT,
             backgroundColor: "#ffffff",
             boxShadow: 3,
-            display: "flex",
-            alignItems: "flex-end",
-            justifyContent: "center",
-            pb: "4mm",
-            fontSize: 11,
-            color: "text.secondary",
             scrollMarginTop: PAGE_GAP,
           }}
-        >
-          {props.firstPage + k} / {props.totalPages}
-        </Box>
+        />
       ))}
       <Box ref={ref} sx={{ position: "relative" }}>
         {props.children}
       </Box>
+      {/* the cards are drawn in one piece across the pages: hide the part between two pages */}
+      {Array.from({ length: pages - 1 }, (_, k) => (
+        <Box
+          className="print-paper"
+          key={`gap-${k}`}
+          sx={(theme) => ({
+            position: "absolute",
+            left: 0,
+            width: `calc(${PAGE_WIDTH} + ${PAGE_MARGIN} * 2)`,
+            top: `calc(${PAGE_MARGIN} + ${PAPER_PERIOD} * ${k} + ${PAGE_HEIGHT})`,
+            height: `calc(${PAGE_MARGIN} * 2 + ${PAGE_GAP})`,
+            pointerEvents: "none",
+            // white (bottom margin) / gap / white (top margin of the next page)
+            backgroundImage: `linear-gradient(to bottom, #ffffff ${PAGE_MARGIN}, ${theme.palette.background.default} ${PAGE_MARGIN}, ${theme.palette.background.default} calc(${PAGE_MARGIN} + ${PAGE_GAP}), #ffffff calc(${PAGE_MARGIN} + ${PAGE_GAP}))`,
+          })}
+        />
+      ))}
+      {/* page numbers: above the content */}
+      {props.pageNumberVisibility
+        ? Array.from({ length: pages }, (_, k) => (
+            <Box
+              className="print-paper"
+              key={`label-${k}`}
+              sx={{
+                position: "absolute",
+                left: 0,
+                width: `calc(${PAGE_WIDTH} + ${PAGE_MARGIN} * 2)`,
+                top: `calc(${PAPER_PERIOD} * ${k} + ${PAPER_HEIGHT} - ${PAGE_MARGIN})`,
+                height: PAGE_MARGIN,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 11,
+                color: "text.secondary",
+                pointerEvents: "none",
+              }}
+            >
+              {`${props.firstPage + k} / ${props.totalPages}`}
+            </Box>
+          ))
+        : null}
     </Box>
   );
 };
@@ -144,6 +181,7 @@ const PrintPreview = (props: PrintPreviewProps) => {
             deps={deps}
             firstPage={firstPage}
             totalPages={totalPages}
+            pageNumberVisibility={props.pageNumberVisibility}
             onPages={(n) =>
               setPageCounts((prev) =>
                 prev[s.key] === n ? prev : { ...prev, [s.key]: n },
