@@ -13,10 +13,7 @@ import {
   Switch,
   Pagination,
   Alert,
-  Slider,
-  InputLabel,
-  Select,
-  MenuItem,
+  Checkbox,
 } from "@mui/material";
 import { Theme, Breakpoint, CSSObject, styled } from "@mui/material/styles";
 import MuiDrawer from "@mui/material/Drawer";
@@ -87,14 +84,8 @@ type MyDrawerMenuProps = {
   setViewCounterVisibility: (b: boolean) => void;
   goodCounterVisibility: boolean;
   setGoodCounterVisibility: (b: boolean) => void;
-  imgsVisibility: boolean[];
-  setImgsVisibility: (b: boolean[]) => void;
-  imgRowHeight: number;
-  setImgRowHeight: (n: number) => void;
   footerVisibility: boolean;
   setFooterVisibility: (b: boolean) => void;
-  mainImageIdx: number;
-  setMainImageIdx: (n: number) => void;
 };
 
 type OpenObj = {
@@ -132,19 +123,6 @@ const Drawer = styled(
 );
 
 const MyDrawerMenu = (props: MyDrawerMenuProps) => {
-  const featureImageCandidates = [-1].concat(
-    props.imgsVisibility.map((_, i) => i)
-  );
-
-  const handleImgChange = (
-    event: React.ChangeEvent<HTMLInputElement>,
-    index: number
-  ) => {
-    let new_array = props.imgsVisibility.concat();
-    new_array[index] = event.target.checked;
-    props.setImgsVisibility(new_array);
-  };
-
   return (
     <Drawer
       variant="permanent"
@@ -280,46 +258,17 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
           <ListItemIcon>
             <ImageIcon />
           </ListItemIcon>
-          <FormControl>
-            <InputLabel id="main-image-select-label">Feature Image</InputLabel>
-            <Select
-              labelId="main-image-select-label"
-              id="main-image-select"
-              value={props.mainImageIdx}
-              label="Feature Image"
-              onChange={(event) => {
-                props.setMainImageIdx(event.target.value as number);
-                console.log(`main image index: ${event.target.value}`);
-              }}
-            >
-              {featureImageCandidates.map((_, i) => {
-                if (i == 0) {
-                  return (
-                    <MenuItem value={i - 1} key={`invisible-feature-image`}>
-                      Invisible
-                    </MenuItem>
-                  );
-                }
-                return (
-                  <MenuItem value={i - 1} key={`main-image-MenuItem -${i}`}>
-                    Image-{i}
-                  </MenuItem>
-                );
-              })}
-            </Select>
-          </FormControl>
-          {/*           
           <FormControlLabel
             control={
-              <Switch
+              <Checkbox
                 checked={props.featuredImgVisibility}
                 onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                   props.setFeaturedImgVisibility(event.target.checked);
                 }}
               />
             }
-            label={`Featured image`}
-          /> */}
+            label={`Feature image`}
+          />
         </ListItem>
         <ListItem key={"View counter switch"}>
           <ListItemIcon>
@@ -354,41 +303,6 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
           />
         </ListItem>
 
-        {props.imgsVisibility.map((img, i) => {
-          return (
-            <ListItem key={`img-${img}-${i}`}>
-              <ListItemIcon>
-                <ImageIcon />
-              </ListItemIcon>
-              <FormControlLabel
-                control={
-                  <Switch
-                    checked={props.imgsVisibility[i]}
-                    onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                      handleImgChange(event, i);
-                    }}
-                  />
-                }
-                label={`Image-${i + 1}`}
-              />
-            </ListItem>
-          );
-        })}
-        <ListItem key={"img row height"}>
-          <ListItemIcon>
-            <HeightIcon />
-          </ListItemIcon>
-          <Slider
-            aria-label="Image Row Height"
-            value={props.imgRowHeight}
-            onChange={(_, v) => {
-              props.setImgRowHeight(v as number);
-            }}
-            min={100}
-            max={300}
-            valueLabelDisplay="auto"
-          />
-        </ListItem>
       </List>
       <Divider />
       <List>

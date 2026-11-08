@@ -23,7 +23,7 @@ import UpdateIcon from "@mui/icons-material/Update";
 import axios from "axios";
 
 type MyFormProps = {
-  setPrototypeData: (data: any) => void;
+  setPrototypeData: (data: PrototypeRawData[]) => void;
   setNotification: (obj: NotificationItem) => void;
 };
 
@@ -68,17 +68,16 @@ function MyForm(props: MyFormProps) {
       setPrototypeIdHelp("");
     }
 
-    const url = `https://protopedia.net/api/prototypes.json?token=${token}&prototypeId=${prototype_id}`;
+    const url = "https://protopedia.net/v2/api/prototype/list";
     console.debug(`sending requesting to ${url}`);
     axios
-      .get(url)
+      .get<PrototypeListResponse>(url, {
+        params: { prototypeId: id_ref },
+        headers: { Authorization: `Bearer ${token}` },
+      })
       .then((res) => {
         console.debug("raw response: ");
         console.debug(res);
-        // NOTE
-        // protopedia APIの変な挙動
-        // 登録されているmaterialの数だけprototype_raw dataが返ってくる...ことがある
-        // なんで materialsとかでまとめて返さないのだろうか？？
 
         if (res.status >= 400) {
           props.setNotification({
@@ -87,8 +86,10 @@ function MyForm(props: MyFormProps) {
           });
         }
 
-        setPrototypeData(res.data);
-        if (res.data.length == 0) {
+        // NOTE: "results" does not exist when count is 0
+        const results = res.data.results ?? [];
+        setPrototypeData(results);
+        if (results.length == 0) {
           props.setNotification({
             status: res.status,
             msg: `No prototype-${prototype_id} in ProtoPedia-API`,

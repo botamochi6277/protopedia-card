@@ -1,7 +1,7 @@
 # ProtoPedia Card
 
 Card Generator to make caption cards of the prototypes easily.
-This project is powered by [ReactJS](https://react.dev), [MUI](https://mui.com), and [ProtoPedia API](https://protopediaapi.docs.apiary.io/#).
+This project is powered by [ReactJS](https://react.dev), [MUI](https://mui.com), and [ProtoPedia API Ver 2.0](https://protopediav2.docs.apiary.io/).
 
 ## How to Run in developing environment
 

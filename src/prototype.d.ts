@@ -1,34 +1,33 @@
 
+// ProtoPedia API Ver 2.0 (prototype/list) result item
 type PrototypeRawData = {
-  image1: string,
-  image2: string,
-  image3: string,
-  image4: string,
-  image5: string,
   prototypeNm: string,
   status: number,
-  summary: string,
-  userNm: string,
-  teamNm: string,
-  materialNm: string,
-  tags: string,
+  summary?: string,
+  users?: string, // pipe-separated, "name@id"
+  teamNm?: string,
+  materials?: string, // pipe-separated
+  tags?: string, // pipe-separated
   id: number,
-  mainUrl: string,// main image filename
-  createAt: string,
-  releaseAt: string,
-  updateAt: string,
-  freeComment: string,
-  systemDescription: string,
-  systemImage: string, // image url
+  mainUrl: string, // main image url
+  createDate: string, // "YYYY-MM-DD HH:MM:SS.S" (JST)
+  releaseDate?: string,
+  updateDate: string,
+  freeComment?: string,
+  systemDescription?: string,
   goodCount: number,
   viewCount: number,
+}
+
+type PrototypeListResponse = {
+  count: number,
+  results?: PrototypeRawData[],
 }
 
 type PrototypeData = {
   name: string,
   summary: string,
   developing_status: number,
-  images: string[],
   developer: string,
   team: string,
   tags: string[],

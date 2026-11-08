@@ -7,8 +7,6 @@ import {
   Stack,
   Typography,
   Box,
-  ImageList,
-  ImageListItem,
 } from "@mui/material";
 
 import Footer from "./Footer";
@@ -28,51 +26,6 @@ import TagIcon from "@mui/icons-material/Tag";
 //         padding-bottom: 0;
 //     }
 // `);
-
-function MyImageList(props: {
-  images: string[];
-  visible: boolean[];
-  rowHeight: number;
-}) {
-  const images: string[] = props.images;
-
-  if (images.length < 1) {
-    return <></>;
-  }
-
-  const imageTitle = (name: string) => {
-    const s = name.split("/");
-    return s[s.length - 1];
-  };
-
-  const imageItems = images
-    .map((img, i) => {
-      return props.visible[i]
-        ? { img: img, title: imageTitle(img) }
-        : undefined;
-    })
-    .filter((e) => e);
-
-  const numCols = 2;
-  const numRows = Math.ceil(imageItems.length / numCols);
-  const listHeight = props.rowHeight * numRows + 10; // 10 is margin
-  // const listHeight =
-
-  return (
-    <ImageList
-      sx={{ height: listHeight }}
-      cols={2}
-      rowHeight={props.rowHeight}
-      variant="quilted"
-    >
-      {imageItems.map((item, i) => (
-        <ImageListItem key={`list-img-item-${i + 1}`}>
-          <img src={`${item?.img}`} alt={item?.title} loading="lazy" />
-        </ImageListItem>
-      ))}
-    </ImageList>
-  );
-}
 
 const DevelopingStatusBadge = (props: { status: number }) => {
   // （1:アイデア, 2:開発中, 3:完成, 4:供養）
@@ -216,13 +169,10 @@ function PrototypeCard(props: {
   prototypeData: PrototypeData;
   //   visibility
   featuredImgVisibility: boolean;
-  imgsVisibility: boolean[];
   viewCounterVisibility?: boolean;
   goodCounterVisibility?: boolean;
   footerVisibility?: boolean;
   // imageList row height
-  imgRowHeight: number;
-  mainImageIdx: number;
 }) {
   // notification card
   const prototypeData = props.prototypeData;
@@ -245,16 +195,11 @@ function PrototypeCard(props: {
 
       <CardMedia
         component="img"
-        image={
-          prototypeData.images.length > 0
-            ? prototypeData.images[props.mainImageIdx]
-            : ""
-        }
+        image={prototypeData.main_img}
         title="featured image"
         sx={{
           display:
-            0 <= props.mainImageIdx &&
-            props.mainImageIdx < props.prototypeData.images.length
+            props.featuredImgVisibility && prototypeData.main_img
               ? "block"
               : "none",
         }}
@@ -283,12 +228,6 @@ function PrototypeCard(props: {
         <Typography variant="body2" color="text.secondary">
           {prototypeData.summary}
         </Typography>
-
-        <MyImageList
-          images={prototypeData.images}
-          visible={props.imgsVisibility}
-          rowHeight={props.imgRowHeight}
-        />
 
         <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1}>
           {material_chips}

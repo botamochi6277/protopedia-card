@@ -30,10 +30,6 @@ const App = () => {
   const [prototypeData, setPrototypeData] = React.useState({
     name: "ｽﾀﾝﾃﾞｨﾝｸﾞ ｽﾀｯｸﾁｬﾝ",
     developing_status: 3,
-    images: [
-      "https://protopedia.net/pic/d20b6eb0-de41-494e-b54a-983691e9957b.png",
-      "https://protopedia.net/pic/8728a2f6-8ec8-45af-8887-068d49b7d2f1.png",
-    ],
     summary:
       "飛べる！踊れる！ｽﾀｯｸﾁｬﾝ!! なｽﾀｯｸﾁｬﾝのフィギュアです. The action figure of stackchan can pose flying, dancing, etc.",
     developer: "botamochi6277",
@@ -53,55 +49,31 @@ const App = () => {
     view_count: 50,
   });
 
-  const [imgsVisibility, setImgsVisibility] = React.useState(
-    prototypeData.images.map((img) => (img ? true : false))
-  );
-
-  const [imgRowHeight, setImgRowHeight] = React.useState(200);
-
-  const [mainImageIdx, setMainImageIdx] = React.useState(0);
-
-  React.useEffect(() => {
-    setImgsVisibility(prototypeData.images.map((img) => (img ? true : false)));
-  }, [prototypeData]);
-
   const parseProtoTypeRawData = (data: PrototypeRawData[]) => {
     if (data.length == 0) {
       return;
     }
     const data0 = data[0];
-    const images_ref = [
-      data0.image1,
-      data0.image2,
-      data0.image3,
-      data0.image4,
-      data0.image5,
-      data0.systemImage,
-    ];
-    // material list with removing overlap values
-    const mat = data
-      .map((d) => d.materialNm)
-      .filter((elem, index, self) => self.indexOf(elem) === index);
-    const images = images_ref.filter((im) => im); // remove null
+    // v2 returns only the main image (no image1-5 / systemImage)
+    const main_img = data0.mainUrl ?? "";
+    // v2 returns "name@id" as the user
+    const developer = data0.users?.split("|")[0]?.split("@")[0];
     const proto: PrototypeData = {
       name: data0.prototypeNm ?? "Awesome Prototype",
       developing_status: data0.status ?? 0,
-      images: images,
       summary: data0.summary ?? "",
-      developer: data0.userNm ?? "HIRAGA Gennai",
+      developer: developer || "HIRAGA Gennai",
       team: data0.teamNm ?? "",
-      materials: mat ?? [],
+      materials: data0.materials ? data0.materials.split("|") : [],
       tags: data0.tags ? data0.tags.split("|") : [],
       prototype_id: data0.id,
-      main_img: data0.mainUrl
-        ? `https://protopedia.net/pic/${data0.mainUrl}`
-        : "",
-      create_at: data0.createAt,
-      release_at: data0.releaseAt,
-      update_at: data0.updateAt,
+      main_img: main_img,
+      create_at: data0.createDate,
+      release_at: data0.releaseDate ?? "",
+      update_at: data0.updateDate,
       free_comment: data0.freeComment ?? "",
       system_description: data0.systemDescription ?? "",
-      system_image: data0.systemImage ?? "",
+      system_image: "", // not provided by v2
       good_count: data0.goodCount,
       view_count: data0.viewCount,
     };
@@ -130,16 +102,8 @@ const App = () => {
         setViewCounterVisibility={setViewCounterVisibility}
         goodCounterVisibility={goodCounterVisibility}
         setGoodCounterVisibility={setGoodCounterVisibility}
-        imgsVisibility={imgsVisibility}
-        setImgsVisibility={(v: boolean[]) => {
-          setImgsVisibility(v);
-        }}
-        imgRowHeight={imgRowHeight}
-        setImgRowHeight={setImgRowHeight}
         footerVisibility={footerVisibility}
         setFooterVisibility={(v: boolean) => setFooterVisibility(v)}
-        mainImageIdx={mainImageIdx}
-        setMainImageIdx={setMainImageIdx}
       />
 
       <Container maxWidth={maxWidth}>
@@ -150,10 +114,7 @@ const App = () => {
               featuredImgVisibility={featuredImgVisibility}
               viewCounterVisibility={viewCounterVisibility}
               goodCounterVisibility={goodCounterVisibility}
-              imgsVisibility={imgsVisibility}
-              imgRowHeight={imgRowHeight}
               footerVisibility={footerVisibility}
-              mainImageIdx={mainImageIdx}
             />
           ) : null}
           {pageNumber === 2 ? (
