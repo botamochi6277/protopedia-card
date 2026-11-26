@@ -8,6 +8,7 @@ import {
 } from "./PrintStyles";
 
 const SPACER_CLASS = "pb-spacer";
+const PAGE_BREAK_CLASS = "page-break"; // "---" of the story: the next block is on a new page
 
 const measure = (parent: HTMLElement, css: string) => {
   const probe = document.createElement("div");
@@ -38,7 +39,9 @@ const paginate = (content: HTMLElement): number => {
 
   // outermost visible blocks
   const units = Array.from(
-    content.querySelectorAll<HTMLElement>(PAGE_UNIT_SELECTOR),
+    content.querySelectorAll<HTMLElement>(
+      `${PAGE_UNIT_SELECTOR}, .${PAGE_BREAK_CLASS}`,
+    ),
   ).filter(
     (el) =>
       !el.parentElement?.closest(PAGE_UNIT_SELECTOR) &&
@@ -50,12 +53,17 @@ const paginate = (content: HTMLElement): number => {
     return { top: r.top - contentTop, bottom: r.bottom - contentTop };
   });
 
-  const addSpacer = (height: number, before?: HTMLElement) => {
+  const addSpacer = (
+    height: number,
+    where?: { before?: HTMLElement; after?: HTMLElement },
+  ) => {
     const spacer = document.createElement("div");
     spacer.className = SPACER_CLASS;
     spacer.style.height = `${height}px`;
-    if (before) {
-      before.before(spacer);
+    if (where?.before) {
+      where.before.before(spacer);
+    } else if (where?.after) {
+      where.after.after(spacer);
     } else {
       content.appendChild(spacer);
     }
@@ -65,6 +73,20 @@ const paginate = (content: HTMLElement): number => {
   units.forEach((el, i) => {
     const top = rects[i].top + shift;
     let bottom = rects[i].bottom + shift;
+    if (el.classList.contains(PAGE_BREAK_CLASS)) {
+      // nothing after the last marker: the print makes no empty page for it either
+      const hasNext = units
+        .slice(i + 1)
+        .some((u) => !u.classList.contains(PAGE_BREAK_CLASS));
+      if (!hasNext) {
+        return;
+      }
+      // everything after the marker starts at the top of the next page
+      const gap = (Math.floor(top / period) + 1) * period - bottom;
+      addSpacer(gap, { after: el });
+      shift += gap;
+      return;
+    }
     // keep a heading together with the block after it
     if (/^H[1-6]$/.test(el.tagName) && rects[i + 1]) {
       bottom = Math.max(bottom, rects[i + 1].bottom + shift);
@@ -77,7 +99,7 @@ const paginate = (content: HTMLElement): number => {
     if (bottom > pageEnd + 0.5) {
       // +1px: keep the block off the boundary against sub-pixel rounding
       const gap = (page + 1) * period - top + 1;
-      addSpacer(gap, el);
+      addSpacer(gap, { before: el });
       shift += gap;
     }
   });

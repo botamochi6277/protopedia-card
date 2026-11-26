@@ -17,10 +17,18 @@ marked.use({
   async: false,
 });
 
-const Markdown = (props: { md: string }) => {
+// pageBreakOnRule: a line of "---" is a page break of the print (not a horizontal rule)
+const Markdown = (props: { md: string; pageBreakOnRule?: boolean }) => {
   // ProtoPedia API v2 joins the markdown lines with <br>, so "# title<br><br>text"
   // would be parsed as one heading/paragraph. Restore the line breaks first.
-  const md = props.md.replace(/<br\s*\/?>/gi, "\n");
+  let md = props.md.replace(/<br\s*\/?>/gi, "\n");
+  if (props.pageBreakOnRule) {
+    // Own block with blank lines around: "text\n---" would make "text" a heading
+    md = md.replace(
+      /^[ \t]*-{3,}[ \t]*$/gm,
+      '\n<div class="page-break"></div>\n',
+    );
+  }
   // parse md text to html text
   const html_str = marked.parse(md, { async: false, breaks: true }) as string;
   // html text -> react nodes
@@ -29,6 +37,11 @@ const Markdown = (props: { md: string }) => {
     replace(node: DOMNode) {
       if (!node || !(node instanceof Element)) {
         return;
+      }
+
+      // page break (see pageBreakOnRule); PrintStyles and usePageBreaks handle it
+      if (node.name === "div" && node.attribs.class === "page-break") {
+        return <div className="page-break" />;
       }
 
       //   twitter
@@ -68,7 +81,9 @@ const Markdown = (props: { md: string }) => {
           ? node.attribs.src
           : `https://protopedia.net/${node.attribs.src.slice(1)}`;
         console.log(`imgSrc: ${imgSrc}`);
-        return <CardMedia className="body-img" component="img" image={imgSrc} />;
+        return (
+          <CardMedia className="body-img" component="img" image={imgSrc} />
+        );
       }
     },
   };

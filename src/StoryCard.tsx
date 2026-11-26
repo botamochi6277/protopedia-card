@@ -14,7 +14,7 @@ const StoryCard = (props: { prototypeData: PrototypeData }) => {
         <Typography variant="h5" component="div">
           ストーリー
         </Typography>
-        <Markdown md={props.prototypeData.free_comment} />
+        <Markdown md={props.prototypeData.free_comment} pageBreakOnRule />
       </CardContent>
     </Card>
   );

@@ -44,6 +44,8 @@ const PrintStyles = (props: {
         marginLeft: "auto",
         marginRight: "auto",
       },
+      // page break marker of the story ("---"): nothing to see
+      ".page-break": { height: "1px", margin: 0 },
       // links of the markdown text: the same blue before and after a visit, so the print
       // (and the preview) does not depend on the browser history. The color is written
       // as a value, not as the keyword LinkText, which is a little different from the
@@ -95,6 +97,8 @@ const PrintStyles = (props: {
           maxHeight: PAGE_HEIGHT,
           objectFit: "contain",
         },
+        // "---" in the story: the next block starts on a new page
+        ".page-break": { breakAfter: "page" },
         ".pb-spacer, .print-paper": { display: "none !important" },
         "h1, h2, h3, h4, h5, h6": { breakAfter: "avoid" },
         "p, li": { orphans: 3, widows: 3 },
