@@ -58,11 +58,6 @@ type ViewingRules = {
   sns: boolean, // sharing on SNS is OK
 }
 
-type NotificationItem = {
-  status: number
-  msg: string
-}
-
 type CraftMaterialItem = {
   material: string
   icon: string

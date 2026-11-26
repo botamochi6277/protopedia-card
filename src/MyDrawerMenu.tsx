@@ -7,11 +7,12 @@ import {
   ListItemIcon,
   FormControlLabel,
   Switch,
-  Alert,
   Slider,
   Typography,
   Box,
   Link,
+  Stack,
+  CircularProgress,
   ToggleButton,
   ToggleButtonGroup,
 } from "@mui/material";
@@ -30,26 +31,15 @@ import WallpaperIcon from "@mui/icons-material/Wallpaper";
 import TwitterIcon from "@mui/icons-material/Twitter";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import ThumbUpAltIcon from "@mui/icons-material/ThumbUpAlt";
-import InfoIcon from "@mui/icons-material/Info";
 import GitHubIcon from "@mui/icons-material/GitHub";
 
 // internal
 import DrawerHeader from "./DrawerHeader";
-import MyForm from "./MyForm";
 import {
   BODY_IMG_MAX_HEIGHT_RANGE,
   TWEET_WIDTH_RANGE,
   FEATURE_IMG_MAX_HEIGHT_RANGE,
 } from "./PrintStyles";
-
-const ApiAlert = (props: { notification: NotificationItem }) => {
-  if (200 <= props.notification.status && props.notification.status < 300) {
-    return <Alert security="success">{props.notification.msg}</Alert>;
-  }
-  if (400 <= props.notification.status) {
-    return <Alert security="warning">{props.notification.msg}</Alert>;
-  }
-};
 
 const REPOSITORY_URL = "https://github.com/botamochi6277/protopedia-card";
 
@@ -81,9 +71,10 @@ type MyDrawerMenuProps = {
   theme: Theme;
   open: boolean;
   setOpen: (b: boolean) => void;
-  setPrototypeData: (data: any) => void;
-  notification: NotificationItem;
-  setNotification: (obj: NotificationItem) => void;
+  // the data source: the sample (null) or a prototype of ProtoPedia
+  prototypeId: number | null;
+  fetching: boolean;
+  onOpenFetchDialog: () => void;
   featuredImgVisibility: boolean;
   setFeaturedImgVisibility: (b: boolean) => void;
   viewCounterVisibility: boolean;
@@ -170,15 +161,12 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
           </Button>
         ) : null}
       </DrawerHeader>
+      {/* a line under FOLD while the drawer is open */}
+      {props.open ? <Divider /> : null}
 
-      {/* List of actions */}
-      <List>
-        <ListItem
-          key={"open menu"}
-          sx={{
-            display: props.open ? "none" : "inherit",
-          }}
-        >
+      {/* the button to open the drawer, only while it is folded */}
+      <List sx={{ display: props.open ? "none" : "block" }}>
+        <ListItem key={"open menu"}>
           <IconButton
             onClick={() => {
               props.setOpen(true);
@@ -194,25 +182,43 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
       {!props.open ? <Divider /> : null}
 
       <List>
-        {props.notification.msg.length > 0 ? (
-          <ListItem>
-            <ListItemIcon>
-              <InfoIcon />
-            </ListItemIcon>
-            <ApiAlert notification={props.notification} />
-          </ListItem>
-        ) : null}
-        <ListItem key="fetch data item">
+        <ListItem key="data source item">
           <ListItemIcon>
             <UpdateIcon />
           </ListItemIcon>
           {props.open ? (
-            <Box sx={{ flex: 1, minWidth: 0, pr: 2 }}>
-              <MyForm
-                setPrototypeData={props.setPrototypeData}
-                setNotification={props.setNotification}
-              />
-            </Box>
+            <Stack
+              direction="row"
+              alignItems="center"
+              spacing={1}
+              sx={{ flex: 1, minWidth: 0, pr: 2 }}
+            >
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography variant="caption" color="text.secondary">
+                  Data
+                </Typography>
+                <Typography variant="body1" noWrap>
+                  {props.fetching
+                    ? "Fetching..."
+                    : props.prototypeId
+                      ? `Prototype #${props.prototypeId}`
+                      : "Sample"}
+                </Typography>
+              </Box>
+              <Button
+                variant="outlined"
+                size="small"
+                disabled={props.fetching}
+                startIcon={
+                  props.fetching ? (
+                    <CircularProgress size={16} color="inherit" />
+                  ) : undefined
+                }
+                onClick={props.onOpenFetchDialog}
+              >
+                Change...
+              </Button>
+            </Stack>
           ) : null}
         </ListItem>
       </List>

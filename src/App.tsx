@@ -4,10 +4,25 @@ import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import PrintIcon from "@mui/icons-material/Print";
 
+import {
+  fetchPrototype,
+  isValidToken,
+  PROTOTYPE_ID_KEY,
+  TOKEN_KEY,
+} from "./api";
+import FetchDialog from "./FetchDialog";
 import MyDrawerMenu from "./MyDrawerMenu";
 import PrintPreview from "./PrintPreview";
 import PrintStyles from "./PrintStyles";
 import theme from "./theme";
+
+const safeGet = (key: string) => {
+  try {
+    return localStorage.getItem(key) ?? "";
+  } catch {
+    return "";
+  }
+};
 
 const App = () => {
   // params
@@ -15,10 +30,15 @@ const App = () => {
 
   const [pageNumber, setPageNumber] = React.useState(1);
   const [totalPages, setTotalPages] = React.useState(1);
-  const [notification, setNotification] = React.useState<NotificationItem>({
-    status: 0,
-    msg: "",
-  });
+
+  // the data source: the sample until a prototype is fetched
+  const [prototypeId, setPrototypeId] = React.useState<number | null>(null);
+  const [fetching, setFetching] = React.useState(false);
+  const [fetchError, setFetchError] = React.useState<{
+    severity: "warning" | "error";
+    msg: string;
+  } | null>(null);
+  const [fetchDialogOpen, setFetchDialogOpen] = React.useState(false);
 
   const [featuredImgVisibility, setFeaturedImgVisibility] =
     React.useState(true); // default show
@@ -99,6 +119,52 @@ const App = () => {
     setPrototypeData(proto);
   };
 
+  // fetch a prototype; the dialog stays open (with the reason) when it fails
+  const loadPrototype = async (token: string, id: number) => {
+    setFetching(true);
+    setFetchError(null);
+    const result = await fetchPrototype(token, id);
+    setFetching(false);
+    if (result.ok) {
+      parseProtoTypeRawData(result.results);
+      setPrototypeId(id);
+      setFetchDialogOpen(false);
+      try {
+        localStorage.setItem(TOKEN_KEY, token);
+        localStorage.setItem(PROTOTYPE_ID_KEY, String(id));
+      } catch {
+        // storage is not available: the user just has to type them again
+      }
+    } else {
+      setFetchError({ severity: result.severity, msg: result.msg });
+      setFetchDialogOpen(true);
+    }
+  };
+
+  // at the start: load the last prototype when the token and the id are saved,
+  // otherwise ask them (the sample is shown behind the dialog)
+  const started = React.useRef(false);
+  React.useEffect(() => {
+    if (started.current) {
+      return; // StrictMode runs effects twice
+    }
+    started.current = true;
+    let token = "";
+    let id = 0;
+    try {
+      token = localStorage.getItem(TOKEN_KEY) ?? "";
+      id = Number(localStorage.getItem(PROTOTYPE_ID_KEY));
+    } catch {
+      // storage is not available
+    }
+    if (isValidToken(token) && id) {
+      void loadPrototype(token, id);
+    } else {
+      setFetchDialogOpen(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // the page in view: the user may scroll by hand, so ask the page positions
   const [viewPage, setViewPage] = React.useState(1);
   const currentPage = () => {
@@ -149,9 +215,12 @@ const App = () => {
         theme={theme}
         open={drawerIsOpened}
         setOpen={setDrawerIsOpened}
-        notification={notification}
-        setNotification={setNotification}
-        setPrototypeData={parseProtoTypeRawData}
+        prototypeId={prototypeId}
+        fetching={fetching}
+        onOpenFetchDialog={() => {
+          setFetchError(null);
+          setFetchDialogOpen(true);
+        }}
         featuredImgVisibility={featuredImgVisibility}
         setFeaturedImgVisibility={setFeaturedImgVisibility}
         viewCounterVisibility={viewCounterVisibility}
@@ -191,6 +260,16 @@ const App = () => {
           onTotalPages={setTotalPages}
         />
       </Box>
+
+      <FetchDialog
+        open={fetchDialogOpen}
+        loading={fetching}
+        error={fetchError}
+        initialToken={safeGet(TOKEN_KEY)}
+        initialPrototypeId={safeGet(PROTOTYPE_ID_KEY) || "4203"}
+        onSubmit={(token, id) => void loadPrototype(token, id)}
+        onClose={() => setFetchDialogOpen(false)}
+      />
 
       {/* page buttons above the print button, bottom right of the screen; not printed */}
       <Stack
