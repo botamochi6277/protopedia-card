@@ -8,7 +8,6 @@ import {
   FormControlLabel,
   Switch,
   Alert,
-  Checkbox,
   Slider,
   Typography,
   Box,
@@ -225,7 +224,7 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
           </ListItemIcon>
           <FormControlLabel
             control={
-              <Checkbox
+              <Switch
                 checked={props.featuredImgVisibility}
                 onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                   props.setFeaturedImgVisibility(event.target.checked);
@@ -239,11 +238,18 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
           <ListItem key={"feature image height"}>
             <ListItemIcon />
             <Box sx={{ flex: 1, minWidth: 0, pr: 2, whiteSpace: "normal" }}>
-              <Typography variant="body2" id="feature-img-height-label">
+              <Typography
+                variant="body2"
+                id="feature-img-height-label"
+                color={
+                  props.featuredImgVisibility ? "text.primary" : "text.disabled"
+                }
+              >
                 Feature image max height (16:9): {props.featureImgMaxHeight} mm
               </Typography>
               <Slider
                 aria-labelledby="feature-img-height-label"
+                disabled={!props.featuredImgVisibility}
                 value={props.featureImgMaxHeight}
                 min={FEATURE_IMG_MAX_HEIGHT_RANGE.min}
                 max={FEATURE_IMG_MAX_HEIGHT_RANGE.max}
@@ -383,14 +389,15 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
               <Box
                 sx={{
                   display: "flex",
-                  alignItems: "center",
-                  gap: 1,
+                  flexDirection: "column",
+                  alignItems: "flex-start",
+                  gap: 0.5,
                   ml: "7px",
                 }}
               >
+                {/* the label is above the control, as in the sliders */}
                 <Typography
-                  variant="body1"
-                  sx={{ minWidth: 52 }}
+                  variant="body2"
                   color={
                     props.viewingRules.visible
                       ? "text.primary"
