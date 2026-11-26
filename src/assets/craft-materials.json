@@ -57,6 +57,26 @@
             "icon": "OpenAI"
         },
         {
+            "material": "Bambu",
+            "icon": "bambulab"
+        },
+        {
+            "material": "Creality",
+            "icon": "creality"
+        },
+        {
+            "material": "Elegoo",
+            "icon": "elegoo"
+        },
+        {
+            "material": "Anycubic",
+            "icon": "anycubic"
+        },
+        {
+            "material": "Flashforge",
+            "icon": "flashforge"
+        },
+        {
             "material": "3Dプリンター",
             "icon": "3d_printer.svg"
         },
@@ -67,6 +87,22 @@
         {
             "material": "M5Stack",
             "icon": "m5stack.svg"
+        },
+        {
+            "material": "ESP32",
+            "icon": "espressif"
+        },
+        {
+            "material": "KiCad",
+            "icon": "kicad"
+        },
+        {
+            "material": "Adafruit",
+            "icon": "adafruit"
+        },
+        {
+            "material": "SparkFun",
+            "icon": "sparkfun"
         },
         {
             "material": "ｽﾀｯｸﾁｬﾝ",
