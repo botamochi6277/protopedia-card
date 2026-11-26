@@ -7,7 +7,6 @@ import {
   ListItemIcon,
   FormControlLabel,
   Switch,
-  Pagination,
   Alert,
   Checkbox,
   Slider,
@@ -25,9 +24,7 @@ import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import ImageIcon from "@mui/icons-material/Image";
 import LabelIcon from "@mui/icons-material/Label";
 import NumbersIcon from "@mui/icons-material/Numbers";
-import PrintIcon from "@mui/icons-material/Print";
 import UpdateIcon from "@mui/icons-material/Update";
-import ArticleIcon from "@mui/icons-material/Article";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import CameraAltIcon from "@mui/icons-material/CameraAlt";
 import TwitterIcon from "@mui/icons-material/Twitter";
@@ -84,8 +81,6 @@ type MyDrawerMenuProps = {
   theme: Theme;
   open: boolean;
   setOpen: (b: boolean) => void;
-  pageNumber: number;
-  setPageNumber: (n: number) => void;
   setPrototypeData: (data: any) => void;
   notification: NotificationItem;
   setNotification: (obj: NotificationItem) => void;
@@ -103,7 +98,6 @@ type MyDrawerMenuProps = {
   setFooterVisibility: (b: boolean) => void;
   pageNumberVisibility: boolean;
   setPageNumberVisibility: (b: boolean) => void;
-  totalPages: number;
   featureImgMaxHeight: number;
   setFeatureImgMaxHeight: (n: number) => void;
   bodyImgMaxHeight: number;
@@ -195,36 +189,9 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
             <ChevronRightIcon />
           </IconButton>
         </ListItem>
-        <ListItem key={"print"}>
-          <ListItemIcon>
-            <IconButton color="primary" sx={{ padding: 0 }}>
-              <PrintIcon />
-            </IconButton>
-          </ListItemIcon>
-          <Button
-            startIcon={<PrintIcon />}
-            onClick={window.print}
-            variant="contained"
-          >
-            Print
-          </Button>
-        </ListItem>
-        <ListItem>
-          <ListItemIcon>
-            <ArticleIcon />
-          </ListItemIcon>
-          <Pagination
-            count={props.totalPages}
-            page={props.pageNumber}
-            onChange={(_, v) => props.setPageNumber(v)}
-            sx={{
-              display: props.open ? "inherit" : "none",
-            }}
-          />
-        </ListItem>
       </List>
 
-      <Divider />
+      {!props.open ? <Divider /> : null}
 
       <List>
         {props.notification.msg.length > 0 ? (
@@ -240,10 +207,12 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
             <UpdateIcon />
           </ListItemIcon>
           {props.open ? (
-            <MyForm
-              setPrototypeData={props.setPrototypeData}
-              setNotification={props.setNotification}
-            />
+            <Box sx={{ flex: 1, minWidth: 0, pr: 2 }}>
+              <MyForm
+                setPrototypeData={props.setPrototypeData}
+                setNotification={props.setNotification}
+              />
+            </Box>
           ) : null}
         </ListItem>
       </List>
@@ -408,12 +377,20 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
             ["sns", "SNS share OK"],
           ] as const
         ).map(([key, label]) => (
-          <ListItem key={`viewing-rule-${key}`} sx={{ pl: 9 }}>
+          <ListItem key={`viewing-rule-${key}`} sx={{ pl: 12 }}>
             {key === "touch" || key === "try" ? (
               // OK / ask staff / NG
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1,
+                  ml: "7px",
+                }}
+              >
                 <Typography
                   variant="body1"
+                  sx={{ minWidth: 52 }}
                   color={
                     props.viewingRules.visible
                       ? "text.primary"
@@ -443,6 +420,7 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
               </Box>
             ) : (
               <FormControlLabel
+                sx={{ ml: 0 }}
                 disabled={!props.viewingRules.visible}
                 control={
                   <Switch

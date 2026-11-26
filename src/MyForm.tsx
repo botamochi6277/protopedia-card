@@ -168,10 +168,11 @@ function MyForm(props: MyFormProps) {
       <Stack
         direction={{ xs: "column" }}
         spacing={{ xs: 1 }}
-        alignItems="center"
+        alignItems="stretch"
       >
         <TextField
           required
+          fullWidth
           id="access-token"
           label="access token"
           value={access_token}
@@ -184,6 +185,7 @@ function MyForm(props: MyFormProps) {
 
         <TextField
           required
+          fullWidth
           id="prototype-id"
           label="prototype id"
           value={prototype_id}

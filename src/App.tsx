@@ -149,8 +149,6 @@ const App = () => {
         theme={theme}
         open={drawerIsOpened}
         setOpen={setDrawerIsOpened}
-        pageNumber={pageNumber}
-        setPageNumber={setPageNumber}
         notification={notification}
         setNotification={setNotification}
         setPrototypeData={parseProtoTypeRawData}
@@ -168,7 +166,6 @@ const App = () => {
         setFooterVisibility={(v: boolean) => setFooterVisibility(v)}
         pageNumberVisibility={pageNumberVisibility}
         setPageNumberVisibility={setPageNumberVisibility}
-        totalPages={totalPages}
         featureImgMaxHeight={featureImgMaxHeight}
         setFeatureImgMaxHeight={setFeatureImgMaxHeight}
         bodyImgMaxHeight={bodyImgMaxHeight}
