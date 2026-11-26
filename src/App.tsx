@@ -1,5 +1,8 @@
 import * as React from "react";
-import { Box } from "@mui/material";
+import { Box, Fab, Stack, Tooltip, Typography } from "@mui/material";
+import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import PrintIcon from "@mui/icons-material/Print";
 
 import MyDrawerMenu from "./MyDrawerMenu";
 import PrintPreview from "./PrintPreview";
@@ -95,6 +98,41 @@ const App = () => {
     setPrototypeData(proto);
   };
 
+  // the page in view: the user may scroll by hand, so ask the page positions
+  const [viewPage, setViewPage] = React.useState(1);
+  const currentPage = () => {
+    const papers = Array.from(
+      document.querySelectorAll<HTMLElement>("[id^=print-page-]"),
+    );
+    const line = window.innerHeight * 0.4;
+    let current = 1;
+    papers.forEach((el, i) => {
+      if (el.getBoundingClientRect().top <= line) {
+        current = i + 1;
+      }
+    });
+    return current;
+  };
+  React.useEffect(() => {
+    const update = () => setViewPage(currentPage());
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [totalPages]);
+
+  const goToNeighborPage = (step: number) => {
+    const target = Math.min(Math.max(currentPage() + step, 1), totalPages);
+    setPageNumber(target);
+    // the state may not change (e.g. the user scrolled back by hand)
+    document
+      .getElementById(`print-page-${target}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const drawerWidth = 400;
 
   return (
@@ -151,6 +189,67 @@ const App = () => {
           onTotalPages={setTotalPages}
         />
       </Box>
+
+      {/* page buttons above the print button, bottom right of the screen; not printed */}
+      <Stack
+        spacing={1}
+        alignItems="center"
+        sx={{
+          position: "fixed",
+          right: 24,
+          bottom: 24,
+          displayPrint: "none",
+        }}
+      >
+        <Tooltip title="Previous page" placement="left">
+          <span>
+            <Fab
+              size="small"
+              color="primary"
+              aria-label="previous page"
+              disabled={totalPages <= 1}
+              onClick={() => goToNeighborPage(-1)}
+            >
+              <KeyboardArrowUpIcon />
+            </Fab>
+          </span>
+        </Tooltip>
+        <Typography
+          variant="caption"
+          sx={{
+            px: 1,
+            borderRadius: 1,
+            bgcolor: "background.paper",
+            boxShadow: 1,
+          }}
+        >
+          {viewPage} / {totalPages}
+        </Typography>
+        <Tooltip title="Next page" placement="left">
+          <span>
+            <Fab
+              size="small"
+              color="primary"
+              aria-label="next page"
+              disabled={totalPages <= 1}
+              onClick={() => goToNeighborPage(1)}
+            >
+              <KeyboardArrowDownIcon />
+            </Fab>
+          </span>
+        </Tooltip>
+        {/* keep the print button away from the page buttons: it is not to be pressed by mistake */}
+        <Box sx={{ height: 16 }} />
+        <Tooltip title="Print" placement="left">
+          <Fab
+            color="primary"
+            aria-label="print"
+            onClick={() => window.print()}
+          >
+            <PrintIcon />
+          </Fab>
+        </Tooltip>
+      </Stack>
     </Box>
   );
 };
