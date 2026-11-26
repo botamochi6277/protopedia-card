@@ -24,6 +24,14 @@ npm install
 npm run dev
 ```
 
+## Limitations
+
+ProtoPedia API Ver 2.0 returns only one image of a prototype, the main image (`mainUrl`).
+The images `image1`-`image5` and the system image (`systemImage`) of API Ver 1.0 are not available.
+
+- The figure of the system structure can not be fetched, so the system structure card has no figure.
+- Images written in the markdown text (the system description and the story) are shown as they are.
+
 ## Notes
 
 - [Maker Faire のブースの作り方（よりよい来場者とのコミュニケーションのために）](https://makezine.jp/blog/2014/05/tips-for-makers-the-basics-of-boothing.html)
