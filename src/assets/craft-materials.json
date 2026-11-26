@@ -54,7 +54,7 @@
         },
         {
             "material": "ChatGPT",
-            "icon": "OpenAI"
+            "icon": "https://cdn.jsdelivr.net/npm/simple-icons@13.0.0/icons/openai.svg"
         },
         {
             "material": "Bambu",
