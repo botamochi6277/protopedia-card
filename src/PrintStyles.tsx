@@ -44,6 +44,14 @@ const PrintStyles = (props: {
         marginLeft: "auto",
         marginRight: "auto",
       },
+      // links of the markdown text: the same blue before and after a visit, so the print
+      // (and the preview) does not depend on the browser history. The color is written
+      // as a value, not as the keyword LinkText, which is a little different from the
+      // default link color. The links of MUI (class="MuiLink-root") have their own color.
+      ".print-sheet a:not([class]), .print-sheet a:not([class]):visited": {
+        color: "#0000ee",
+        textDecorationColor: "#0000ee",
+      },
       // images in the markdown text: keep the aspect ratio, limit the height
       "img.body-img": {
         objectFit: "contain",
