@@ -25,7 +25,8 @@ import LabelIcon from "@mui/icons-material/Label";
 import NumbersIcon from "@mui/icons-material/Numbers";
 import UpdateIcon from "@mui/icons-material/Update";
 import VisibilityIcon from "@mui/icons-material/Visibility";
-import CameraAltIcon from "@mui/icons-material/CameraAlt";
+import RuleIcon from "@mui/icons-material/Rule";
+import WallpaperIcon from "@mui/icons-material/Wallpaper";
 import TwitterIcon from "@mui/icons-material/Twitter";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import ThumbUpAltIcon from "@mui/icons-material/ThumbUpAlt";
@@ -220,7 +221,7 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
       <List>
         <ListItem key={"feature image selector"}>
           <ListItemIcon>
-            <ImageIcon />
+            <WallpaperIcon />
           </ListItemIcon>
           <FormControlLabel
             control={
@@ -357,7 +358,7 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
       <List>
         <ListItem key={"Viewing rules switch"}>
           <ListItemIcon>
-            <CameraAltIcon />
+            <RuleIcon />
           </ListItemIcon>
           <FormControlLabel
             control={
