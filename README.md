@@ -1,5 +1,7 @@
 # ProtoPedia Card
 
+[![Build and deploy pages](https://github.com/botamochi6277/protopedia-card/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/botamochi6277/protopedia-card/actions/workflows/pages.yml)
+
 Card Generator to make caption cards of the prototypes easily.
 This project is powered by [ReactJS](https://react.dev), [MUI](https://mui.com), and [ProtoPedia API Ver 2.0](https://protopediav2.docs.apiary.io/).
 
@@ -12,7 +14,7 @@ git clone https://github.com/botamochi6277/protopedia-card.git
 code protopedia-card
 ```
 
-2. install dependancies
+2. install dependencies
 
 ```bash
 npm install
