@@ -26,6 +26,7 @@ import PrintIcon from "@mui/icons-material/Print";
 import UpdateIcon from "@mui/icons-material/Update";
 import ArticleIcon from "@mui/icons-material/Article";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import CameraAltIcon from "@mui/icons-material/CameraAlt";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import ThumbUpAltIcon from "@mui/icons-material/ThumbUpAlt";
 import InfoIcon from "@mui/icons-material/Info";
@@ -86,6 +87,8 @@ type MyDrawerMenuProps = {
   setViewCounterVisibility: (b: boolean) => void;
   goodCounterVisibility: boolean;
   setGoodCounterVisibility: (b: boolean) => void;
+  viewingRules: ViewingRules;
+  setViewingRules: (p: ViewingRules) => void;
   awardVisibility: boolean;
   setAwardVisibility: (b: boolean) => void;
   footerVisibility: boolean;
@@ -343,6 +346,55 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
             label={`Awards`}
           />
         </ListItem>
+      </List>
+      <Divider />
+      {/* viewing rules: not in the API, set by hand */}
+      <List>
+        <ListItem key={"Viewing rules switch"}>
+          <ListItemIcon>
+            <CameraAltIcon />
+          </ListItemIcon>
+          <FormControlLabel
+            control={
+              <Switch
+                checked={props.viewingRules.visible}
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                  props.setViewingRules({
+                    ...props.viewingRules,
+                    visible: event.target.checked,
+                  });
+                }}
+              />
+            }
+            label={`Viewing rules (photo / touch / SNS)`}
+          />
+        </ListItem>
+        {(
+          [
+            ["photo", "Photo OK"],
+            ["touch", "Touch OK"],
+            ["sns", "SNS share OK"],
+          ] as const
+        ).map(([key, label]) => (
+          <ListItem key={`viewing-rule-${key}`} sx={{ pl: 9 }}>
+            <FormControlLabel
+              disabled={!props.viewingRules.visible}
+              control={
+                <Switch
+                  size="small"
+                  checked={props.viewingRules[key]}
+                  onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                    props.setViewingRules({
+                      ...props.viewingRules,
+                      [key]: event.target.checked,
+                    });
+                  }}
+                />
+              }
+              label={label}
+            />
+          </ListItem>
+        ))}
       </List>
       <Divider />
       <List>

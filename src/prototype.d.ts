@@ -48,6 +48,14 @@ type PrototypeData = {
 }
 
 
+// viewing rules of the exhibit; not in the API, set by hand in the drawer
+type ViewingRules = {
+  visible: boolean, // show the viewing rules
+  photo: boolean, // photographing is OK
+  touch: boolean, // touching is OK
+  sns: boolean, // sharing on SNS is OK
+}
+
 type NotificationItem = {
   status: number
   msg: string

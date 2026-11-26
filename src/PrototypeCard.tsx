@@ -19,6 +19,9 @@ import craft_materials from "./assets/craft-materials.json";
 // icons
 import TagIcon from "@mui/icons-material/Tag";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
+import CameraAltIcon from "@mui/icons-material/CameraAlt";
+import PanToolIcon from "@mui/icons-material/PanTool";
+import ShareIcon from "@mui/icons-material/Share";
 
 // const CardContentNoPadding = styled(CardContent)(`
 //     padding-left: 1;
@@ -140,6 +143,64 @@ const AwardBadge = (props: { award: string }) => (
   />
 );
 
+// "photo OK" / "touch NG" ...: icon over text, as large as the QR code
+// (--s, set by the region the icons are in, shrinks to fit the page).
+// green when allowed; red with a slash over the icon when not (also readable in B/W)
+const ViewingRuleIcon = (props: {
+  icon: React.ReactElement;
+  name: string;
+  ok: boolean;
+}) => {
+  const color = props.ok ? "success.main" : "error.main";
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        width: "max(var(--s), 32mm)",
+        color,
+      }}
+    >
+      <Box
+        sx={{
+          position: "relative",
+          display: "flex",
+          width: "var(--s)",
+          height: "var(--s)",
+          "& > svg": { width: "100%", height: "100%" },
+          ...(props.ok
+            ? {}
+            : {
+                "&::after": {
+                  content: '""',
+                  position: "absolute",
+                  left: "-4%",
+                  top: "50%",
+                  width: "108%",
+                  height: "2.5mm",
+                  backgroundColor: "currentColor",
+                  border: "0.8mm solid #ffffff",
+                  boxSizing: "content-box",
+                  marginTop: "-2.1mm",
+                  transform: "rotate(-45deg)",
+                },
+              }),
+        }}
+      >
+        {props.icon}
+      </Box>
+      <Typography
+        variant="body2"
+        component="div"
+        sx={{ fontWeight: 700, lineHeight: 1.2, textAlign: "center" }}
+      >
+        {props.name} {props.ok ? "OK" : "NG"}
+      </Typography>
+    </Box>
+  );
+};
+
 const CraftMaterialChip = (props: { material: string }) => {
   const m = craft_materials.craft_materials.find((e) =>
     props.material.includes(e.material),
@@ -188,6 +249,7 @@ function PrototypeCard(props: {
   viewCounterVisibility?: boolean;
   goodCounterVisibility?: boolean;
   awardVisibility?: boolean;
+  viewingRules?: ViewingRules;
   footerVisibility?: boolean;
   // imageList row height
 }) {
@@ -301,8 +363,55 @@ function PrototypeCard(props: {
           </Stack>
         ) : null}
 
+        {/* viewing rules: they take the space left on the cover (the cover is
+            one A4 page) and shrink with it. container-type: size makes the region
+            take only the free height, which --s (the icon size) is derived from. */}
+        <Box
+          sx={{
+            flex: "1 1 0",
+            // never smaller than the icons at the minimum icon size (12mm + text + padding);
+            // when the rest of the cover leaves less room, the cover grows instead of overlapping
+            minHeight: props.viewingRules?.visible
+              ? "calc(12mm + 7mm + 16px)"
+              : 0,
+            pt: 2,
+            display: "flex",
+            alignItems: "flex-end",
+            containerType: "size",
+            // the icon: at most the size of the QR code, minus the text under it
+            // and the gaps between the icons
+            "--s": `clamp(12mm, min(32mm, calc(100cqh - 7mm), calc((100cqw - 10mm) / 3)), 32mm)`,
+          }}
+        >
+          {props.viewingRules?.visible ? (
+            <Stack
+              direction="row"
+              spacing={2}
+              alignItems="flex-start"
+              justifyContent="center"
+              sx={{ width: "100%" }}
+            >
+              <ViewingRuleIcon
+                icon={<CameraAltIcon />}
+                name="photo"
+                ok={props.viewingRules.photo}
+              />
+              <ViewingRuleIcon
+                icon={<PanToolIcon />}
+                name="touch"
+                ok={props.viewingRules.touch}
+              />
+              <ViewingRuleIcon
+                icon={<ShareIcon />}
+                name="SNS share"
+                ok={props.viewingRules.sns}
+              />
+            </Stack>
+          ) : null}
+        </Box>
+
         {/* bottom of the cover: QR code to the prototype page, URL and dates */}
-        <Box sx={{ mt: "auto", pt: 4 }}>
+        <Box sx={{ pt: 2 }}>
           <Divider sx={{ mb: 2 }} />
           <Stack direction="row" spacing={2} alignItems="flex-end">
             <Box

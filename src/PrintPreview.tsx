@@ -13,6 +13,7 @@ type PrintPreviewProps = {
   viewCounterVisibility: boolean;
   goodCounterVisibility: boolean;
   awardVisibility: boolean;
+  viewingRules: ViewingRules;
   footerVisibility: boolean;
   pageNumberVisibility: boolean;
   featureImgMaxHeight: number; // mm
@@ -132,6 +133,7 @@ const PrintPreview = (props: PrintPreviewProps) => {
     props.viewCounterVisibility,
     props.goodCounterVisibility,
     props.awardVisibility,
+    props.viewingRules,
     props.footerVisibility,
     props.featureImgMaxHeight,
     props.bodyImgMaxHeight,
@@ -147,6 +149,7 @@ const PrintPreview = (props: PrintPreviewProps) => {
           viewCounterVisibility={props.viewCounterVisibility}
           goodCounterVisibility={props.goodCounterVisibility}
           awardVisibility={props.awardVisibility}
+          viewingRules={props.viewingRules}
           footerVisibility={props.footerVisibility}
         />
       ),

@@ -25,6 +25,12 @@ const App = () => {
     React.useState(true); // default show
 
   const [awardVisibility, setAwardVisibility] = React.useState(true); // default show
+  const [viewingRules, setViewingRules] = React.useState<ViewingRules>({
+    visible: true,
+    photo: true,
+    touch: true,
+    sns: true,
+  });
   const [footerVisibility, setFooterVisibility] = React.useState(false);
   const [pageNumberVisibility, setPageNumberVisibility] = React.useState(true); // default show
 
@@ -112,6 +118,8 @@ const App = () => {
         setViewCounterVisibility={setViewCounterVisibility}
         goodCounterVisibility={goodCounterVisibility}
         setGoodCounterVisibility={setGoodCounterVisibility}
+        viewingRules={viewingRules}
+        setViewingRules={setViewingRules}
         awardVisibility={awardVisibility}
         setAwardVisibility={setAwardVisibility}
         footerVisibility={footerVisibility}
@@ -131,6 +139,7 @@ const App = () => {
           featuredImgVisibility={featuredImgVisibility}
           viewCounterVisibility={viewCounterVisibility}
           goodCounterVisibility={goodCounterVisibility}
+          viewingRules={viewingRules}
           awardVisibility={awardVisibility}
           footerVisibility={footerVisibility}
           pageNumberVisibility={pageNumberVisibility}
