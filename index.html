@@ -5,6 +5,19 @@
   <meta charset="UTF-8" />
   <link rel="icon" type="image/svg+xml" href="/vite.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Roboto for the latin letters, Noto Sans JP for the japanese ones -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Roboto:wght@300;400;500;700&display=swap"
+    rel="stylesheet" />
+  <!-- The halfwidth katakana (U+FF61-FF9F) in one piece. Noto Sans JP above is loaded in
+       slices, and a letter and its voiced mark (ﾃﾞ) can fall into different slices: then no
+       slice has both and the letter is not shown. This one is read after it, so it wins.
+       The weights must be the same as above: a face of another weight (100 900) is not used. -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&text=%EF%BD%A1%EF%BD%A2%EF%BD%A3%EF%BD%A4%EF%BD%A5%EF%BD%A6%EF%BD%A7%EF%BD%A8%EF%BD%A9%EF%BD%AA%EF%BD%AB%EF%BD%AC%EF%BD%AD%EF%BD%AE%EF%BD%AF%EF%BD%B0%EF%BD%B1%EF%BD%B2%EF%BD%B3%EF%BD%B4%EF%BD%B5%EF%BD%B6%EF%BD%B7%EF%BD%B8%EF%BD%B9%EF%BD%BA%EF%BD%BB%EF%BD%BC%EF%BD%BD%EF%BD%BE%EF%BD%BF%EF%BE%80%EF%BE%81%EF%BE%82%EF%BE%83%EF%BE%84%EF%BE%85%EF%BE%86%EF%BE%87%EF%BE%88%EF%BE%89%EF%BE%8A%EF%BE%8B%EF%BE%8C%EF%BE%8D%EF%BE%8E%EF%BE%8F%EF%BE%90%EF%BE%91%EF%BE%92%EF%BE%93%EF%BE%94%EF%BE%95%EF%BE%96%EF%BE%97%EF%BE%98%EF%BE%99%EF%BE%9A%EF%BE%9B%EF%BE%9C%EF%BE%9D%EF%BE%9E%EF%BE%9F&display=swap"
+    rel="stylesheet" />
   <title>ProtoPediaCard</title>
 </head>
 

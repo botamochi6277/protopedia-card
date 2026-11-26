@@ -124,12 +124,15 @@ export const usePageBreaks = (
     observe();
     content.addEventListener("load", schedule, true); // images
     document.fonts?.ready.then(schedule);
+    // web fonts are loaded in pieces as the letters appear: lay out again after each one
+    document.fonts?.addEventListener("loadingdone", schedule);
     schedule();
 
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
       content.removeEventListener("load", schedule, true);
+      document.fonts?.removeEventListener("loadingdone", schedule);
       content.querySelectorAll(`.${SPACER_CLASS}`).forEach((e) => e.remove());
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
