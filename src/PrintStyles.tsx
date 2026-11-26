@@ -11,9 +11,38 @@ export const PAGE_GAP = "32px"; // gap between the papers in the preview
 export const PAGE_UNIT_SELECTOR =
   "p, li, h1, h2, h3, h4, h5, h6, img, pre, blockquote, table, .tweet-print, .MuiCardMedia-root";
 
-const PrintStyles = (props: { pageNumberVisibility: boolean }) => (
+// image size limits in mm (the paper is A4: the content is 186mm x 273mm)
+export const FEATURE_IMG_ASPECT = "16 / 9";
+export const FEATURE_IMG_MAX_HEIGHT_RANGE = { min: 30, max: 105 }; // 186mm / (16/9) = 104.6mm
+export const BODY_IMG_MAX_HEIGHT_RANGE = { min: 30, max: 273 };
+
+const PrintStyles = (props: {
+  pageNumberVisibility: boolean;
+  featureImgMaxHeight: number; // mm
+  bodyImgMaxHeight: number; // mm
+}) => (
   <GlobalStyles
     styles={{
+      // main image: fixed 16:9 (cropped), shrunk as a whole when the height limit is small
+      "img.feature-img": {
+        aspectRatio: FEATURE_IMG_ASPECT,
+        objectFit: "cover",
+        width: `min(100%, calc(${props.featureImgMaxHeight}mm * 16 / 9))`,
+        height: "auto",
+        maxHeight: `${props.featureImgMaxHeight}mm`,
+        marginLeft: "auto",
+        marginRight: "auto",
+      },
+      // images in the markdown text: keep the aspect ratio, limit the height
+      "img.body-img": {
+        objectFit: "contain",
+        maxWidth: "100%",
+        width: "auto",
+        maxHeight: `${props.bodyImgMaxHeight}mm`,
+        marginLeft: "auto",
+        marginRight: "auto",
+      },
+
       // twitter: widget on the screen, static card in the preview and the print
       ".tweet-print": { display: "none" },
       ".print-sheet .tweet-embed": { display: "none" },

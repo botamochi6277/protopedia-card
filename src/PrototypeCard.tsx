@@ -7,15 +7,18 @@ import {
   Stack,
   Typography,
   Box,
+  Divider,
 } from "@mui/material";
 
 import Footer from "./Footer";
 import MyAppBar from "./MyAppBar";
+import { PAGE_HEIGHT } from "./PrintStyles";
 
 import craft_materials from "./assets/craft-materials.json";
 
 // icons
 import TagIcon from "@mui/icons-material/Tag";
+import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 
 // const CardContentNoPadding = styled(CardContent)(`
 //     padding-left: 1;
@@ -124,9 +127,22 @@ const GoodCountBadge = (props: { count: number }) => {
   );
 };
 
+const AwardBadge = (props: { award: string }) => (
+  <Chip
+    size="small"
+    icon={<EmojiEventsIcon />}
+    label={props.award}
+    sx={{
+      color: "#ffffff",
+      backgroundColor: "#c28a00",
+      "& .MuiChip-icon": { color: "#ffffff" },
+    }}
+  />
+);
+
 const CraftMaterialChip = (props: { material: string }) => {
   const m = craft_materials.craft_materials.find((e) =>
-    props.material.includes(e.material)
+    props.material.includes(e.material),
   );
 
   // m is undefined -> token icon
@@ -171,6 +187,7 @@ function PrototypeCard(props: {
   featuredImgVisibility: boolean;
   viewCounterVisibility?: boolean;
   goodCounterVisibility?: boolean;
+  awardVisibility?: boolean;
   footerVisibility?: boolean;
   // imageList row height
 }) {
@@ -189,12 +206,26 @@ function PrototypeCard(props: {
     />
   ));
 
+  // QR code at the bottom of the cover (vector, so it stays sharp in print)
+  const page_url = `https://protopedia.net/prototype/${prototypeData.prototype_id}`;
+  const qr_code_url = `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(page_url)}&size=256x256&format=svg&color=1e1e1e&qzone=1`;
+
   return (
-    <Card variant="outlined" sx={{ alignContent: "end" }}>
-      <MyAppBar prototype_id={props.prototypeData.prototype_id} />
+    // the first page is a cover: the card fills the page even if the content is short.
+    // A bit shorter than the printable height so that it never spills to a 2nd page.
+    <Card
+      variant="outlined"
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        minHeight: `calc(${PAGE_HEIGHT} - 4mm)`,
+      }}
+    >
+      <MyAppBar />
 
       <CardMedia
         component="img"
+        className="feature-img"
         image={prototypeData.main_img}
         title="featured image"
         sx={{
@@ -204,7 +235,9 @@ function PrototypeCard(props: {
               : "none",
         }}
       />
-      <CardContent>
+      <CardContent
+        sx={{ flexGrow: 1, display: "flex", flexDirection: "column" }}
+      >
         <Typography variant="h5" component="div">
           {prototypeData.name}
         </Typography>
@@ -225,13 +258,34 @@ function PrototypeCard(props: {
           </Stack>
         </Box>
 
+        {/* awards: only when the prototype has any */}
+        {props.awardVisibility && prototypeData.awards.length > 0 ? (
+          <Stack
+            direction="row"
+            useFlexGap
+            flexWrap="wrap"
+            spacing={0.5}
+            sx={{ mb: 1 }}
+          >
+            {prototypeData.awards.map((award) => (
+              <AwardBadge award={award} key={`award-${award}`} />
+            ))}
+          </Stack>
+        ) : null}
+
         <Typography variant="body2" color="text.secondary">
           {prototypeData.summary}
         </Typography>
 
         {/* materials and tags are separate paragraphs */}
         {material_chips.length > 0 ? (
-          <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1}>
+          <Stack
+            direction="row"
+            useFlexGap
+            flexWrap="wrap"
+            spacing={1}
+            sx={{ mt: 2 }}
+          >
             {material_chips}
           </Stack>
         ) : null}
@@ -241,11 +295,53 @@ function PrototypeCard(props: {
             useFlexGap
             flexWrap="wrap"
             spacing={1}
-            sx={{ mt: material_chips.length > 0 ? 1 : 0 }}
+            sx={{ mt: material_chips.length > 0 ? 1 : 2 }}
           >
             {tag_chips}
           </Stack>
         ) : null}
+
+        {/* bottom of the cover: QR code to the prototype page, URL and dates */}
+        <Box sx={{ mt: "auto", pt: 4 }}>
+          <Divider sx={{ mb: 2 }} />
+          <Stack direction="row" spacing={2} alignItems="flex-end">
+            <Box
+              component="img"
+              alt="QR code to the prototype page"
+              src={qr_code_url}
+              sx={{ width: "32mm", height: "32mm", flexShrink: 0 }}
+            />
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                component="div"
+              >
+                Scan to see this prototype on ProtoPedia
+              </Typography>
+              <Typography
+                variant="body2"
+                component="div"
+                sx={{ wordBreak: "break-all" }}
+              >
+                {page_url}
+              </Typography>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                component="div"
+              >
+                {[
+                  ["Created", prototypeData.create_at],
+                  ["Released", prototypeData.release_at],
+                ]
+                  .filter(([, v]) => v)
+                  .map(([k, v]) => `${k}: ${v.slice(0, 10)}`)
+                  .join(" · ")}
+              </Typography>
+            </Box>
+          </Stack>
+        </Box>
       </CardContent>
 
       {props.footerVisibility ? <Footer /> : null}

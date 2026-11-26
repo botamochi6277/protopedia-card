@@ -24,8 +24,13 @@ const App = () => {
   const [goodCounterVisibility, setGoodCounterVisibility] =
     React.useState(true); // default show
 
+  const [awardVisibility, setAwardVisibility] = React.useState(true); // default show
   const [footerVisibility, setFooterVisibility] = React.useState(false);
   const [pageNumberVisibility, setPageNumberVisibility] = React.useState(true); // default show
+
+  // max image heights [mm]; the main image is 16:9 so 105mm is its natural height on A4
+  const [featureImgMaxHeight, setFeatureImgMaxHeight] = React.useState(105);
+  const [bodyImgMaxHeight, setBodyImgMaxHeight] = React.useState(120);
 
   const [prototypeData, setPrototypeData] = React.useState({
     name: "ｽﾀﾝﾃﾞｨﾝｸﾞ ｽﾀｯｸﾁｬﾝ",
@@ -36,6 +41,7 @@ const App = () => {
     team: "BotaLab",
     materials: ["M5Stack Core 2"],
     tags: ["3D Printer", "action figure"],
+    awards: [] as string[],
     prototype_id: 4203,
     main_img:
       "https://protopedia.net/pic/d20b6eb0-de41-494e-b54a-983691e9957b.png",
@@ -66,6 +72,7 @@ const App = () => {
       team: data0.teamNm ?? "",
       materials: data0.materials ? data0.materials.split("|") : [],
       tags: data0.tags ? data0.tags.split("|") : [],
+      awards: data0.awards ? data0.awards.split("|") : [],
       prototype_id: data0.id,
       main_img: main_img,
       create_at: data0.createDate,
@@ -84,7 +91,11 @@ const App = () => {
 
   return (
     <Box sx={{ display: "flex" }}>
-      <PrintStyles pageNumberVisibility={pageNumberVisibility} />
+      <PrintStyles
+        pageNumberVisibility={pageNumberVisibility}
+        featureImgMaxHeight={featureImgMaxHeight}
+        bodyImgMaxHeight={bodyImgMaxHeight}
+      />
       <MyDrawerMenu
         drawerWidth={drawerWidth}
         theme={theme}
@@ -101,11 +112,17 @@ const App = () => {
         setViewCounterVisibility={setViewCounterVisibility}
         goodCounterVisibility={goodCounterVisibility}
         setGoodCounterVisibility={setGoodCounterVisibility}
+        awardVisibility={awardVisibility}
+        setAwardVisibility={setAwardVisibility}
         footerVisibility={footerVisibility}
         setFooterVisibility={(v: boolean) => setFooterVisibility(v)}
         pageNumberVisibility={pageNumberVisibility}
         setPageNumberVisibility={setPageNumberVisibility}
         totalPages={totalPages}
+        featureImgMaxHeight={featureImgMaxHeight}
+        setFeatureImgMaxHeight={setFeatureImgMaxHeight}
+        bodyImgMaxHeight={bodyImgMaxHeight}
+        setBodyImgMaxHeight={setBodyImgMaxHeight}
       />
 
       <Box component="main" sx={{ flexGrow: 1 }}>
@@ -114,8 +131,11 @@ const App = () => {
           featuredImgVisibility={featuredImgVisibility}
           viewCounterVisibility={viewCounterVisibility}
           goodCounterVisibility={goodCounterVisibility}
+          awardVisibility={awardVisibility}
           footerVisibility={footerVisibility}
           pageNumberVisibility={pageNumberVisibility}
+          featureImgMaxHeight={featureImgMaxHeight}
+          bodyImgMaxHeight={bodyImgMaxHeight}
           pageNumber={pageNumber}
           onTotalPages={setTotalPages}
         />

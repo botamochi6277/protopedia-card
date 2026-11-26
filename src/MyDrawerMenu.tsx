@@ -10,6 +10,9 @@ import {
   Pagination,
   Alert,
   Checkbox,
+  Slider,
+  Typography,
+  Box,
 } from "@mui/material";
 import { Theme, CSSObject, styled } from "@mui/material/styles";
 import MuiDrawer from "@mui/material/Drawer";
@@ -23,12 +26,17 @@ import PrintIcon from "@mui/icons-material/Print";
 import UpdateIcon from "@mui/icons-material/Update";
 import ArticleIcon from "@mui/icons-material/Article";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import ThumbUpAltIcon from "@mui/icons-material/ThumbUpAlt";
 import InfoIcon from "@mui/icons-material/Info";
 
 // internal
 import DrawerHeader from "./DrawerHeader";
 import MyForm from "./MyForm";
+import {
+  BODY_IMG_MAX_HEIGHT_RANGE,
+  FEATURE_IMG_MAX_HEIGHT_RANGE,
+} from "./PrintStyles";
 
 const ApiAlert = (props: { notification: NotificationItem }) => {
   if (200 <= props.notification.status && props.notification.status < 300) {
@@ -78,11 +86,17 @@ type MyDrawerMenuProps = {
   setViewCounterVisibility: (b: boolean) => void;
   goodCounterVisibility: boolean;
   setGoodCounterVisibility: (b: boolean) => void;
+  awardVisibility: boolean;
+  setAwardVisibility: (b: boolean) => void;
   footerVisibility: boolean;
   setFooterVisibility: (b: boolean) => void;
   pageNumberVisibility: boolean;
   setPageNumberVisibility: (b: boolean) => void;
   totalPages: number;
+  featureImgMaxHeight: number;
+  setFeatureImgMaxHeight: (n: number) => void;
+  bodyImgMaxHeight: number;
+  setBodyImgMaxHeight: (n: number) => void;
 };
 
 type OpenObj = {
@@ -239,6 +253,48 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
             label={`Feature image`}
           />
         </ListItem>
+        {props.open ? (
+          <ListItem key={"feature image height"}>
+            <ListItemIcon />
+            <Box sx={{ flex: 1, minWidth: 0, pr: 2, whiteSpace: "normal" }}>
+              <Typography variant="body2" id="feature-img-height-label">
+                Feature image max height (16:9): {props.featureImgMaxHeight} mm
+              </Typography>
+              <Slider
+                aria-labelledby="feature-img-height-label"
+                value={props.featureImgMaxHeight}
+                min={FEATURE_IMG_MAX_HEIGHT_RANGE.min}
+                max={FEATURE_IMG_MAX_HEIGHT_RANGE.max}
+                step={5}
+                onChange={(_, v) => props.setFeatureImgMaxHeight(v as number)}
+              />
+            </Box>
+          </ListItem>
+        ) : null}
+        {props.open ? (
+          <ListItem key={"body image height"}>
+            <ListItemIcon>
+              <ImageIcon />
+            </ListItemIcon>
+            <Box sx={{ flex: 1, minWidth: 0, pr: 2, whiteSpace: "normal" }}>
+              <Typography variant="body2" id="body-img-height-label">
+                Text image max height: {props.bodyImgMaxHeight} mm
+              </Typography>
+              <Slider
+                aria-labelledby="body-img-height-label"
+                value={props.bodyImgMaxHeight}
+                min={BODY_IMG_MAX_HEIGHT_RANGE.min}
+                max={BODY_IMG_MAX_HEIGHT_RANGE.max}
+                step={5}
+                onChange={(_, v) => props.setBodyImgMaxHeight(v as number)}
+              />
+              <Typography variant="caption" color="text.secondary">
+                Paper size: A4 (210 × 297 mm, margin 12 mm). Printable area: 186
+                × 273 mm.
+              </Typography>
+            </Box>
+          </ListItem>
+        ) : null}
         <ListItem key={"View counter switch"}>
           <ListItemIcon>
             <VisibilityIcon />
@@ -269,6 +325,22 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
               />
             }
             label={`Good counter`}
+          />
+        </ListItem>
+        <ListItem key={"Award switch"}>
+          <ListItemIcon>
+            <EmojiEventsIcon />
+          </ListItemIcon>
+          <FormControlLabel
+            control={
+              <Switch
+                checked={props.awardVisibility}
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                  props.setAwardVisibility(event.target.checked);
+                }}
+              />
+            }
+            label={`Awards`}
           />
         </ListItem>
       </List>

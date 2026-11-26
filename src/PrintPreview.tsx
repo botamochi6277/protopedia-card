@@ -12,8 +12,11 @@ type PrintPreviewProps = {
   featuredImgVisibility: boolean;
   viewCounterVisibility: boolean;
   goodCounterVisibility: boolean;
+  awardVisibility: boolean;
   footerVisibility: boolean;
   pageNumberVisibility: boolean;
+  featureImgMaxHeight: number; // mm
+  bodyImgMaxHeight: number; // mm
   pageNumber: number; // the page to scroll to
   onTotalPages: (n: number) => void;
 };
@@ -128,7 +131,10 @@ const PrintPreview = (props: PrintPreviewProps) => {
     props.featuredImgVisibility,
     props.viewCounterVisibility,
     props.goodCounterVisibility,
+    props.awardVisibility,
     props.footerVisibility,
+    props.featureImgMaxHeight,
+    props.bodyImgMaxHeight,
   ];
 
   const sections = [
@@ -140,6 +146,7 @@ const PrintPreview = (props: PrintPreviewProps) => {
           featuredImgVisibility={props.featuredImgVisibility}
           viewCounterVisibility={props.viewCounterVisibility}
           goodCounterVisibility={props.goodCounterVisibility}
+          awardVisibility={props.awardVisibility}
           footerVisibility={props.footerVisibility}
         />
       ),
@@ -172,7 +179,11 @@ const PrintPreview = (props: PrintPreviewProps) => {
   let firstPage = 1;
   return (
     <Box
-      sx={{ py: 2, overflowX: "auto", "@media print": { overflow: "visible" } }}
+      sx={{
+        py: 2,
+        overflowX: "auto",
+        "@media print": { overflow: "visible", py: 0 },
+      }}
     >
       {sections.map((s, i) => {
         const sheet = (

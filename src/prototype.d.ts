@@ -8,6 +8,7 @@ type PrototypeRawData = {
   teamNm?: string,
   materials?: string, // pipe-separated
   tags?: string, // pipe-separated
+  awards?: string, // pipe-separated, absent when no award
   id: number,
   mainUrl: string, // main image url
   createDate: string, // "YYYY-MM-DD HH:MM:SS.S" (JST)
@@ -32,6 +33,7 @@ type PrototypeData = {
   team: string,
   tags: string[],
   materials: string[],
+  awards: string[],
   prototype_id: number,
   main_img: string,
   create_at: string,
