@@ -29,6 +29,7 @@ import UpdateIcon from "@mui/icons-material/Update";
 import ArticleIcon from "@mui/icons-material/Article";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import CameraAltIcon from "@mui/icons-material/CameraAlt";
+import TwitterIcon from "@mui/icons-material/Twitter";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import ThumbUpAltIcon from "@mui/icons-material/ThumbUpAlt";
 import InfoIcon from "@mui/icons-material/Info";
@@ -38,6 +39,7 @@ import DrawerHeader from "./DrawerHeader";
 import MyForm from "./MyForm";
 import {
   BODY_IMG_MAX_HEIGHT_RANGE,
+  TWEET_WIDTH_RANGE,
   FEATURE_IMG_MAX_HEIGHT_RANGE,
 } from "./PrintStyles";
 
@@ -101,6 +103,8 @@ type MyDrawerMenuProps = {
   featureImgMaxHeight: number;
   setFeatureImgMaxHeight: (n: number) => void;
   bodyImgMaxHeight: number;
+  tweetWidth: number;
+  setTweetWidth: (n: number) => void;
   setBodyImgMaxHeight: (n: number) => void;
 };
 
@@ -292,6 +296,26 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
                 max={BODY_IMG_MAX_HEIGHT_RANGE.max}
                 step={5}
                 onChange={(_, v) => props.setBodyImgMaxHeight(v as number)}
+              />
+            </Box>
+          </ListItem>
+        ) : null}
+        {props.open ? (
+          <ListItem key={"tweet width"}>
+            <ListItemIcon>
+              <TwitterIcon />
+            </ListItemIcon>
+            <Box sx={{ flex: 1, minWidth: 0, pr: 2, whiteSpace: "normal" }}>
+              <Typography variant="body2" id="tweet-width-label">
+                Tweet card width: {props.tweetWidth} mm
+              </Typography>
+              <Slider
+                aria-labelledby="tweet-width-label"
+                value={props.tweetWidth}
+                min={TWEET_WIDTH_RANGE.min}
+                max={TWEET_WIDTH_RANGE.max}
+                step={5}
+                onChange={(_, v) => props.setTweetWidth(v as number)}
               />
               <Typography variant="caption" color="text.secondary">
                 Paper size: A4 (210 × 297 mm, margin 12 mm). Printable area: 186

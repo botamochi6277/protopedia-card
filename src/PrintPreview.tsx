@@ -18,6 +18,7 @@ type PrintPreviewProps = {
   pageNumberVisibility: boolean;
   featureImgMaxHeight: number; // mm
   bodyImgMaxHeight: number; // mm
+  tweetWidth: number; // mm
   pageNumber: number; // the page to scroll to
   onTotalPages: (n: number) => void;
 };
@@ -137,6 +138,7 @@ const PrintPreview = (props: PrintPreviewProps) => {
     props.footerVisibility,
     props.featureImgMaxHeight,
     props.bodyImgMaxHeight,
+    props.tweetWidth,
   ];
 
   const sections = [

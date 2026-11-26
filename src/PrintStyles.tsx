@@ -15,11 +15,14 @@ export const PAGE_UNIT_SELECTOR =
 export const FEATURE_IMG_ASPECT = "16 / 9";
 export const FEATURE_IMG_MAX_HEIGHT_RANGE = { min: 30, max: 105 }; // 186mm / (16/9) = 104.6mm
 export const BODY_IMG_MAX_HEIGHT_RANGE = { min: 30, max: 273 };
+// the text of a card is 177mm wide on A4 (186mm - the padding of the card), so 177 is the full width
+export const TWEET_WIDTH_RANGE = { min: 60, max: 177 };
 
 const PrintStyles = (props: {
   pageNumberVisibility: boolean;
   featureImgMaxHeight: number; // mm
   bodyImgMaxHeight: number; // mm
+  tweetWidth: number; // mm, width of the tweet cards
 }) => (
   <GlobalStyles
     styles={{
@@ -30,6 +33,14 @@ const PrintStyles = (props: {
         width: `min(100%, calc(${props.featureImgMaxHeight}mm * 16 / 9))`,
         height: "auto",
         maxHeight: `${props.featureImgMaxHeight}mm`,
+        marginLeft: "auto",
+        marginRight: "auto",
+      },
+      // tweet cards (the static ones of the preview and the print): narrower, centered
+      ".print-sheet .tweet-print": {
+        display: "block",
+        boxSizing: "border-box",
+        maxWidth: `${props.tweetWidth}mm`,
         marginLeft: "auto",
         marginRight: "auto",
       },
@@ -46,7 +57,6 @@ const PrintStyles = (props: {
       // twitter: widget on the screen, static card in the preview and the print
       ".tweet-print": { display: "none" },
       ".print-sheet .tweet-embed": { display: "none" },
-      ".print-sheet .tweet-print": { display: "block" },
 
       "@page": {
         size: "A4",

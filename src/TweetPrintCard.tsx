@@ -105,7 +105,10 @@ const TweetPrintCard = (props: { tweetId: string; url: string }) => {
               </Typography>
             </Box>
           </Stack>
-          <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", my: 1 }}>
+          <Typography
+            variant="body2"
+            sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", my: 1 }}
+          >
             {tweet.text}
           </Typography>
           {medias.length > 0 ? (
@@ -126,7 +129,12 @@ const TweetPrintCard = (props: { tweetId: string; url: string }) => {
           </Typography>
         </>
       ) : null}
-      <Typography variant="caption" display="block">
+      {/* a long url has no break point: wrap it anywhere so it stays in the card */}
+      <Typography
+        variant="caption"
+        display="block"
+        sx={{ overflowWrap: "anywhere" }}
+      >
         <Link href={props.url}>{props.url}</Link>
       </Typography>
     </Box>

@@ -42,6 +42,7 @@ const App = () => {
   // max image heights [mm]; the main image is 16:9 so 105mm is its natural height on A4
   const [featureImgMaxHeight, setFeatureImgMaxHeight] = React.useState(105);
   const [bodyImgMaxHeight, setBodyImgMaxHeight] = React.useState(120);
+  const [tweetWidth, setTweetWidth] = React.useState(177); // mm, the full width of the text
 
   const [prototypeData, setPrototypeData] = React.useState({
     name: "ｽﾀﾝﾃﾞｨﾝｸﾞ ｽﾀｯｸﾁｬﾝ",
@@ -141,6 +142,7 @@ const App = () => {
         pageNumberVisibility={pageNumberVisibility}
         featureImgMaxHeight={featureImgMaxHeight}
         bodyImgMaxHeight={bodyImgMaxHeight}
+        tweetWidth={tweetWidth}
       />
       <MyDrawerMenu
         drawerWidth={drawerWidth}
@@ -170,7 +172,9 @@ const App = () => {
         featureImgMaxHeight={featureImgMaxHeight}
         setFeatureImgMaxHeight={setFeatureImgMaxHeight}
         bodyImgMaxHeight={bodyImgMaxHeight}
+        tweetWidth={tweetWidth}
         setBodyImgMaxHeight={setBodyImgMaxHeight}
+        setTweetWidth={setTweetWidth}
       />
 
       <Box component="main" sx={{ flexGrow: 1 }}>
@@ -185,6 +189,7 @@ const App = () => {
           pageNumberVisibility={pageNumberVisibility}
           featureImgMaxHeight={featureImgMaxHeight}
           bodyImgMaxHeight={bodyImgMaxHeight}
+          tweetWidth={tweetWidth}
           pageNumber={pageNumber}
           onTotalPages={setTotalPages}
         />
