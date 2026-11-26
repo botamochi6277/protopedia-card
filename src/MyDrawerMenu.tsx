@@ -13,6 +13,7 @@ import {
   Slider,
   Typography,
   Box,
+  Link,
   ToggleButton,
   ToggleButtonGroup,
 } from "@mui/material";
@@ -33,6 +34,7 @@ import TwitterIcon from "@mui/icons-material/Twitter";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import ThumbUpAltIcon from "@mui/icons-material/ThumbUpAlt";
 import InfoIcon from "@mui/icons-material/Info";
+import GitHubIcon from "@mui/icons-material/GitHub";
 
 // internal
 import DrawerHeader from "./DrawerHeader";
@@ -51,6 +53,8 @@ const ApiAlert = (props: { notification: NotificationItem }) => {
     return <Alert security="warning">{props.notification.msg}</Alert>;
   }
 };
+
+const REPOSITORY_URL = "https://github.com/botamochi6277/protopedia-card";
 
 const drawerWidth = 400;
 
@@ -392,7 +396,7 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
                 }}
               />
             }
-            label={`Viewing rules (photo / video / touch / try / SNS)`}
+            label={`Viewing rules`}
           />
         </ListItem>
         {(
@@ -491,6 +495,35 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
             }
             label={"page number"}
           />
+        </ListItem>
+      </List>
+
+      <Divider />
+      {/* link to the source code; the text is hidden when the drawer is folded */}
+      <List>
+        <ListItem key="github repository">
+          <ListItemIcon>
+            <Link
+              href={REPOSITORY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              color="inherit"
+              aria-label="GitHub repository"
+              sx={{ display: "flex" }}
+            >
+              <GitHubIcon />
+            </Link>
+          </ListItemIcon>
+          {props.open ? (
+            <Link
+              href={REPOSITORY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              underline="hover"
+            >
+              GitHub repository
+            </Link>
+          ) : null}
         </ListItem>
       </List>
     </Drawer>
