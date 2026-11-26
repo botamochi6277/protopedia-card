@@ -1,6 +1,8 @@
 import * as React from "react";
 
 import Box from "@mui/material/Box";
+import CircularProgress from "@mui/material/CircularProgress";
+import LinearProgress from "@mui/material/LinearProgress";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import Link from "@mui/material/Link";
@@ -29,7 +31,7 @@ type MyFormProps = {
 
 function MyForm(props: MyFormProps) {
   const [access_token, setAccessToken] = React.useState(
-    localStorage.getItem("api_token") ?? ""
+    localStorage.getItem("api_token") ?? "",
   );
 
   React.useEffect(() => {
@@ -44,6 +46,9 @@ function MyForm(props: MyFormProps) {
   const [prototype_id_help, setPrototypeIdHelp] = React.useState("");
 
   const setPrototypeData = props.setPrototypeData;
+
+  // true while waiting for the API
+  const [loading, setLoading] = React.useState(false);
 
   const fetchProjectData = (token: string, prototype_id: string) => {
     // input validation
@@ -68,6 +73,7 @@ function MyForm(props: MyFormProps) {
       setPrototypeIdHelp("");
     }
 
+    setLoading(true);
     const url = "https://protopedia.net/v2/api/prototype/list";
     console.debug(`sending requesting to ${url}`);
     axios
@@ -104,7 +110,8 @@ function MyForm(props: MyFormProps) {
       .catch((error) => {
         console.log(error);
         props.setNotification({ status: 0, msg: `${error}` });
-      });
+      })
+      .finally(() => setLoading(false));
   };
 
   const [is_dialog_open, setDialogOpen] = React.useState(false);
@@ -189,17 +196,27 @@ function MyForm(props: MyFormProps) {
         <Stack direction={"row"}>
           <Button
             variant="contained"
-            startIcon={<UpdateIcon />}
+            disabled={loading}
+            startIcon={
+              loading ? (
+                <CircularProgress size={18} color="inherit" />
+              ) : (
+                <UpdateIcon />
+              )
+            }
             onClick={() => {
               fetchProjectData(access_token, prototype_id);
             }}
           >
-            Fetch Data
+            {loading ? "Fetching..." : "Fetch Data"}
           </Button>
           <IconButton aria-label="help" onClick={handleClickOpen}>
             <HelpIcon />
           </IconButton>
         </Stack>
+        {loading ? (
+          <LinearProgress sx={{ width: "100%" }} aria-label="fetching" />
+        ) : null}
       </Stack>
     </Box>
   );
