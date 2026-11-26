@@ -28,7 +28,9 @@ const App = () => {
   const [viewingRules, setViewingRules] = React.useState<ViewingRules>({
     visible: true,
     photo: true,
-    touch: true,
+    video: true,
+    touch: "ok",
+    try: "ok",
     sns: true,
   });
   const [footerVisibility, setFooterVisibility] = React.useState(false);

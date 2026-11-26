@@ -19,9 +19,11 @@ import craft_materials from "./assets/craft-materials.json";
 // icons
 import TagIcon from "@mui/icons-material/Tag";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
-import CameraAltIcon from "@mui/icons-material/CameraAlt";
-import PanToolIcon from "@mui/icons-material/PanTool";
-import ShareIcon from "@mui/icons-material/Share";
+import CameraAltIcon from "@mui/icons-material/CameraAltOutlined";
+import TouchAppIcon from "@mui/icons-material/TouchAppOutlined";
+import PanToolIcon from "@mui/icons-material/PanToolOutlined";
+import VideocamIcon from "@mui/icons-material/VideocamOutlined";
+import ShareIcon from "@mui/icons-material/ShareOutlined";
 
 // const CardContentNoPadding = styled(CardContent)(`
 //     padding-left: 1;
@@ -145,20 +147,29 @@ const AwardBadge = (props: { award: string }) => (
 
 // "photo OK" / "touch NG" ...: icon over text, as large as the QR code
 // (--s, set by the region the icons are in, shrinks to fit the page).
-// green when allowed; red with a slash over the icon when not (also readable in B/W)
+// green when allowed; red with a slash over the icon when not (also readable in B/W);
+// "ask" (ask the staff) is orange without a slash
 const ViewingRuleIcon = (props: {
   icon: React.ReactElement;
   name: string;
-  ok: boolean;
+  status: "ok" | "ng" | "ask";
+  // some glyphs are not centered in their 24x24 box (hand, share ...):
+  // shift [x, y] in the units of the box to center them in the circle
+  shift?: [number, number];
 }) => {
-  const color = props.ok ? "success.main" : "error.main";
+  const color =
+    props.status === "ok"
+      ? "success.main"
+      : props.status === "ng"
+        ? "error.main"
+        : "warning.dark";
   return (
     <Box
       sx={{
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        width: "max(var(--s), 32mm)",
+        width: "max(var(--s), 27mm)",
         color,
       }}
     >
@@ -168,21 +179,30 @@ const ViewingRuleIcon = (props: {
           display: "flex",
           width: "var(--s)",
           height: "var(--s)",
-          "& > svg": { width: "100%", height: "100%" },
-          ...(props.ok
+          boxSizing: "border-box",
+          // a round sign: the icon in a circle
+          border: "1mm solid currentColor",
+          borderRadius: "50%",
+          padding: "calc(var(--s) * 0.2)",
+          "& > svg": {
+            width: "100%",
+            height: "100%",
+            transform: `translate(${((props.shift?.[0] ?? 0) / 24) * 100}%, ${((props.shift?.[1] ?? 0) / 24) * 100}%)`,
+          },
+          ...(props.status !== "ng"
             ? {}
             : {
                 "&::after": {
                   content: '""',
                   position: "absolute",
-                  left: "-4%",
+                  left: "6%",
                   top: "50%",
-                  width: "108%",
-                  height: "2.5mm",
+                  width: "88%",
+                  height: "1.5mm",
                   backgroundColor: "currentColor",
-                  border: "0.8mm solid #ffffff",
+                  border: "0.6mm solid #ffffff",
                   boxSizing: "content-box",
-                  marginTop: "-2.1mm",
+                  marginTop: "-1.35mm",
                   transform: "rotate(-45deg)",
                 },
               }),
@@ -190,12 +210,19 @@ const ViewingRuleIcon = (props: {
       >
         {props.icon}
       </Box>
+      {/* two lines: what, then OK / ask staff / NG */}
       <Typography
         variant="body2"
         component="div"
         sx={{ fontWeight: 700, lineHeight: 1.2, textAlign: "center" }}
       >
-        {props.name} {props.ok ? "OK" : "NG"}
+        {props.name}
+        <br />
+        {props.status === "ok"
+          ? "OK"
+          : props.status === "ask"
+            ? "ask staff"
+            : "NG"}
       </Typography>
     </Box>
   );
@@ -267,6 +294,8 @@ function PrototypeCard(props: {
       key={`tag-${tag}`}
     />
   ));
+
+  const viewingRules = props.viewingRules;
 
   // QR code at the bottom of the cover (vector, so it stays sharp in print)
   const page_url = `https://protopedia.net/prototype/${prototypeData.prototype_id}`;
@@ -371,40 +400,52 @@ function PrototypeCard(props: {
             flex: "1 1 0",
             // never smaller than the icons at the minimum icon size (12mm + text + padding);
             // when the rest of the cover leaves less room, the cover grows instead of overlapping
-            minHeight: props.viewingRules?.visible
-              ? "calc(12mm + 7mm + 16px)"
-              : 0,
+            minHeight: viewingRules?.visible ? "calc(12mm + 11mm + 16px)" : 0,
             pt: 2,
             display: "flex",
             alignItems: "flex-end",
             containerType: "size",
             // the icon: at most the size of the QR code, minus the text under it
             // and the gaps between the icons
-            "--s": `clamp(12mm, min(32mm, calc(100cqh - 7mm), calc((100cqw - 10mm) / 3)), 32mm)`,
+            "--s": `clamp(12mm, min(32mm, calc(100cqh - 11mm), calc((100cqw - 12mm) / 5)), 32mm)`,
           }}
         >
-          {props.viewingRules?.visible ? (
+          {viewingRules?.visible ? (
             <Stack
               direction="row"
-              spacing={2}
+              spacing={1}
               alignItems="flex-start"
-              justifyContent="center"
+              justifyContent="space-evenly"
               sx={{ width: "100%" }}
             >
               <ViewingRuleIcon
                 icon={<CameraAltIcon />}
+                shift={[0, 0.2]}
                 name="photo"
-                ok={props.viewingRules.photo}
+                status={viewingRules.photo ? "ok" : "ng"}
+              />
+              <ViewingRuleIcon
+                icon={<VideocamIcon />}
+                name="video"
+                status={viewingRules.video ? "ok" : "ng"}
               />
               <ViewingRuleIcon
                 icon={<PanToolIcon />}
+                shift={[-0.8, 0.1]}
                 name="touch"
-                ok={props.viewingRules.touch}
+                status={viewingRules.touch}
+              />
+              <ViewingRuleIcon
+                icon={<TouchAppIcon />}
+                shift={[0, 0.2]}
+                name="try"
+                status={viewingRules.try}
               />
               <ViewingRuleIcon
                 icon={<ShareIcon />}
+                shift={[-0.7, 0]}
                 name="SNS share"
-                ok={props.viewingRules.sns}
+                status={viewingRules.sns ? "ok" : "ng"}
               />
             </Stack>
           ) : null}

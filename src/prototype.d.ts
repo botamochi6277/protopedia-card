@@ -52,7 +52,9 @@ type PrototypeData = {
 type ViewingRules = {
   visible: boolean, // show the viewing rules
   photo: boolean, // photographing is OK
-  touch: boolean, // touching is OK
+  video: boolean, // video recording is OK
+  touch: "ok" | "ask" | "ng", // touching (for exhibits to look at): OK / ask staff / NG
+  try: "ok" | "ask" | "ng", // trying (for exhibits to experience): OK / ask staff / NG
   sns: boolean, // sharing on SNS is OK
 }
 

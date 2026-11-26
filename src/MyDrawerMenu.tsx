@@ -13,6 +13,8 @@ import {
   Slider,
   Typography,
   Box,
+  ToggleButton,
+  ToggleButtonGroup,
 } from "@mui/material";
 import { Theme, CSSObject, styled } from "@mui/material/styles";
 import MuiDrawer from "@mui/material/Drawer";
@@ -366,33 +368,69 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
                 }}
               />
             }
-            label={`Viewing rules (photo / touch / SNS)`}
+            label={`Viewing rules (photo / video / touch / try / SNS)`}
           />
         </ListItem>
         {(
           [
             ["photo", "Photo OK"],
-            ["touch", "Touch OK"],
+            ["video", "Video OK"],
+            ["touch", "Touch"],
+            ["try", "Try"],
             ["sns", "SNS share OK"],
           ] as const
         ).map(([key, label]) => (
           <ListItem key={`viewing-rule-${key}`} sx={{ pl: 9 }}>
-            <FormControlLabel
-              disabled={!props.viewingRules.visible}
-              control={
-                <Switch
+            {key === "touch" || key === "try" ? (
+              // OK / ask staff / NG
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                <Typography
+                  variant="body1"
+                  color={
+                    props.viewingRules.visible
+                      ? "text.primary"
+                      : "text.disabled"
+                  }
+                >
+                  {label}
+                </Typography>
+                <ToggleButtonGroup
+                  exclusive
                   size="small"
-                  checked={props.viewingRules[key]}
-                  onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                    props.setViewingRules({
-                      ...props.viewingRules,
-                      [key]: event.target.checked,
-                    });
+                  disabled={!props.viewingRules.visible}
+                  value={props.viewingRules[key]}
+                  onChange={(_, v) => {
+                    if (v) {
+                      props.setViewingRules({
+                        ...props.viewingRules,
+                        [key]: v,
+                      });
+                    }
                   }}
-                />
-              }
-              label={label}
-            />
+                >
+                  <ToggleButton value="ok">OK</ToggleButton>
+                  <ToggleButton value="ask">ask staff</ToggleButton>
+                  <ToggleButton value="ng">NG</ToggleButton>
+                </ToggleButtonGroup>
+              </Box>
+            ) : (
+              <FormControlLabel
+                disabled={!props.viewingRules.visible}
+                control={
+                  <Switch
+                    size="small"
+                    checked={props.viewingRules[key]}
+                    onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                      props.setViewingRules({
+                        ...props.viewingRules,
+                        [key]: event.target.checked,
+                      });
+                    }}
+                  />
+                }
+                label={label}
+              />
+            )}
           </ListItem>
         ))}
       </List>
