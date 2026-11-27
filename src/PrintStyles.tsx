@@ -26,6 +26,11 @@ const PrintStyles = (props: {
 }) => (
   <GlobalStyles
     styles={{
+      // code: monospace (Noto Sans JP for the japanese letters in it)
+      "code, pre, kbd, samp": {
+        fontFamily:
+          '"Roboto Mono", "Noto Sans JP", ui-monospace, "Courier New", monospace',
+      },
       // main image: fixed 16:9 (cropped), shrunk as a whole when the height limit is small
       "img.feature-img": {
         aspectRatio: FEATURE_IMG_ASPECT,
