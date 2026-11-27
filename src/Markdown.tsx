@@ -44,12 +44,18 @@ const Markdown = (props: { md: string; pageBreakOnRule?: boolean }) => {
         return <div className="page-break" />;
       }
 
-      //   twitter
+      // twitter: only a bare URL (its text is the URL itself) becomes a tweet card;
+      // a link written as [text](url) stays a plain link
+      const linkText = (node.children as DOMNode[])
+        .map((c) => ("data" in c ? String(c.data) : ""))
+        .join("");
       if (
-        node.attribs.href &&
+        node.name === "a" &&
         typeof node.attribs.href === "string" &&
-        (node.attribs?.href.includes("twitter.com") ||
-          node.attribs?.href.includes("x.com"))
+        /^https?:\/\/(www\.|mobile\.)?(twitter|x)\.com\//.test(
+          node.attribs.href,
+        ) &&
+        linkText.trim() === node.attribs.href
       ) {
         console.log(`href: ${node.attribs.href}`);
         const ss = node.attribs.href.split("/");
