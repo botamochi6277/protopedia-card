@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 
 import Footer from "./Footer";
+import { useLang } from "./i18n";
 import MyAppBar from "./MyAppBar";
 import { PAGE_HEIGHT } from "./PrintStyles";
 
@@ -157,6 +158,7 @@ const ViewingRuleIcon = (props: {
   // shift [x, y] in the units of the box to center them in the circle
   shift?: [number, number];
 }) => {
+  const { t } = useLang();
   const color =
     props.status === "ok"
       ? "success.main"
@@ -169,6 +171,8 @@ const ViewingRuleIcon = (props: {
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
+        // the gap between the circle and the text (counted in the height reserved below)
+        gap: "3mm",
         width: "max(var(--s), 27mm)",
         color,
       }}
@@ -221,7 +225,7 @@ const ViewingRuleIcon = (props: {
         {props.status === "ok"
           ? "OK"
           : props.status === "ask"
-            ? "ask staff"
+            ? t("rule.ask")
             : "NG"}
       </Typography>
     </Box>
@@ -295,6 +299,7 @@ function PrototypeCard(props: {
     />
   ));
 
+  const { t } = useLang();
   const viewingRules = props.viewingRules;
 
   // QR code at the bottom of the cover (vector, so it stays sharp in print)
@@ -400,14 +405,14 @@ function PrototypeCard(props: {
             flex: "1 1 0",
             // never smaller than the icons at the minimum icon size (12mm + text + padding);
             // when the rest of the cover leaves less room, the cover grows instead of overlapping
-            minHeight: viewingRules?.visible ? "calc(12mm + 11mm + 16px)" : 0,
+            minHeight: viewingRules?.visible ? "calc(12mm + 14mm + 16px)" : 0,
             pt: 2,
             display: "flex",
             alignItems: "flex-end",
             containerType: "size",
             // the icon: at most the size of the QR code, minus the text under it
             // and the gaps between the icons
-            "--s": `clamp(12mm, min(32mm, calc(100cqh - 11mm), calc((100cqw - 12mm) / 5)), 32mm)`,
+            "--s": `clamp(12mm, min(32mm, calc(100cqh - 14mm), calc((100cqw - 12mm) / 5)), 32mm)`,
           }}
         >
           {viewingRules?.visible ? (
@@ -421,30 +426,30 @@ function PrototypeCard(props: {
               <ViewingRuleIcon
                 icon={<CameraAltIcon />}
                 shift={[0, 0.2]}
-                name="photo"
+                name={t("rule.photo")}
                 status={viewingRules.photo ? "ok" : "ng"}
               />
               <ViewingRuleIcon
                 icon={<VideocamIcon />}
-                name="video"
+                name={t("rule.video")}
                 status={viewingRules.video ? "ok" : "ng"}
               />
               <ViewingRuleIcon
                 icon={<PanToolIcon />}
                 shift={[-0.8, 0.1]}
-                name="touch"
+                name={t("rule.touch")}
                 status={viewingRules.touch}
               />
               <ViewingRuleIcon
                 icon={<TouchAppIcon />}
                 shift={[0, 0.2]}
-                name="try"
+                name={t("rule.try")}
                 status={viewingRules.try}
               />
               <ViewingRuleIcon
                 icon={<ShareIcon />}
                 shift={[-0.7, 0]}
-                name="SNS share"
+                name={t("rule.sns")}
                 status={viewingRules.sns ? "ok" : "ng"}
               />
             </Stack>
@@ -467,7 +472,7 @@ function PrototypeCard(props: {
                 color="text.secondary"
                 component="div"
               >
-                Scan to see this prototype on ProtoPedia
+                {t("card.qr")}
               </Typography>
               <Typography
                 variant="body2"
@@ -482,8 +487,8 @@ function PrototypeCard(props: {
                 component="div"
               >
                 {[
-                  ["Created", prototypeData.create_at],
-                  ["Released", prototypeData.release_at],
+                  [t("card.created"), prototypeData.create_at],
+                  [t("card.released"), prototypeData.release_at],
                 ]
                   .filter(([, v]) => v)
                   .map(([k, v]) => `${k}: ${v.slice(0, 10)}`)

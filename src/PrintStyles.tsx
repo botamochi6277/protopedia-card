@@ -99,6 +99,8 @@ const PrintStyles = (props: {
         },
         // "---" in the story: the next block starts on a new page
         ".page-break": { breakAfter: "page" },
+        // a tooltip stays open while the print dialog is shown (the mouse is on the button)
+        ".MuiTooltip-popper": { display: "none !important" },
         ".pb-spacer, .print-paper": { display: "none !important" },
         "h1, h2, h3, h4, h5, h6": { breakAfter: "avoid" },
         "p, li": { orphans: 3, widows: 3 },

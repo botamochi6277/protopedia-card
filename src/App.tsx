@@ -5,12 +5,14 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import PrintIcon from "@mui/icons-material/Print";
 
 import {
+  type FetchError,
   fetchPrototype,
   isValidToken,
   PROTOTYPE_ID_KEY,
   TOKEN_KEY,
 } from "./api";
 import FetchDialog from "./FetchDialog";
+import { useLang } from "./i18n";
 import MyDrawerMenu from "./MyDrawerMenu";
 import PrintPreview from "./PrintPreview";
 import PrintStyles from "./PrintStyles";
@@ -25,6 +27,7 @@ const safeGet = (key: string) => {
 };
 
 const App = () => {
+  const { t } = useLang();
   // params
   const [drawerIsOpened, setDrawerIsOpened] = React.useState(true);
 
@@ -34,10 +37,7 @@ const App = () => {
   // the data source: the sample until a prototype is fetched
   const [prototypeId, setPrototypeId] = React.useState<number | null>(null);
   const [fetching, setFetching] = React.useState(false);
-  const [fetchError, setFetchError] = React.useState<{
-    severity: "warning" | "error";
-    msg: string;
-  } | null>(null);
+  const [fetchError, setFetchError] = React.useState<FetchError | null>(null);
   const [fetchDialogOpen, setFetchDialogOpen] = React.useState(false);
 
   const [featuredImgVisibility, setFeaturedImgVisibility] =
@@ -136,7 +136,11 @@ const App = () => {
         // storage is not available: the user just has to type them again
       }
     } else {
-      setFetchError({ severity: result.severity, msg: result.msg });
+      setFetchError({
+        severity: result.severity,
+        key: result.key,
+        params: result.params,
+      });
       setFetchDialogOpen(true);
     }
   };
@@ -282,7 +286,7 @@ const App = () => {
           displayPrint: "none",
         }}
       >
-        <Tooltip title="Previous page" placement="left">
+        <Tooltip title={t("button.previousPage")} placement="left">
           <span>
             <Fab
               size="small"
@@ -306,7 +310,7 @@ const App = () => {
         >
           {viewPage} / {totalPages}
         </Typography>
-        <Tooltip title="Next page" placement="left">
+        <Tooltip title={t("button.nextPage")} placement="left">
           <span>
             <Fab
               size="small"
@@ -321,7 +325,7 @@ const App = () => {
         </Tooltip>
         {/* keep the print button away from the page buttons: it is not to be pressed by mistake */}
         <Box sx={{ height: 16 }} />
-        <Tooltip title="Print" placement="left">
+        <Tooltip title={t("button.print")} placement="left">
           <Fab
             color="primary"
             aria-label="print"

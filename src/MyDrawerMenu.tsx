@@ -32,9 +32,11 @@ import TwitterIcon from "@mui/icons-material/Twitter";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import ThumbUpAltIcon from "@mui/icons-material/ThumbUpAlt";
 import GitHubIcon from "@mui/icons-material/GitHub";
+import TranslateIcon from "@mui/icons-material/Translate";
 
 // internal
 import DrawerHeader from "./DrawerHeader";
+import { useLang } from "./i18n";
 import {
   BODY_IMG_MAX_HEIGHT_RANGE,
   TWEET_WIDTH_RANGE,
@@ -132,6 +134,7 @@ const Drawer = styled(
 );
 
 const MyDrawerMenu = (props: MyDrawerMenuProps) => {
+  const { lang, setLang, t } = useLang();
   return (
     <Drawer
       variant="permanent"
@@ -157,7 +160,7 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
               )
             }
           >
-            Fold
+            {t("drawer.fold")}
           </Button>
         ) : null}
       </DrawerHeader>
@@ -195,14 +198,14 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
             >
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Typography variant="caption" color="text.secondary">
-                  Data
+                  {t("drawer.data")}
                 </Typography>
                 <Typography variant="body1" noWrap>
                   {props.fetching
-                    ? "Fetching..."
+                    ? t("drawer.fetching")
                     : props.prototypeId
-                      ? `Prototype #${props.prototypeId}`
-                      : "Sample"}
+                      ? t("drawer.prototype", { id: props.prototypeId })
+                      : t("drawer.sample")}
                 </Typography>
               </Box>
               <Button
@@ -216,7 +219,7 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
                 }
                 onClick={props.onOpenFetchDialog}
               >
-                Change...
+                {t("drawer.change")}
               </Button>
             </Stack>
           ) : null}
@@ -238,7 +241,7 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
                 }}
               />
             }
-            label={`Feature image`}
+            label={t("drawer.featureImage")}
           />
         </ListItem>
         {props.open ? (
@@ -252,7 +255,9 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
                   props.featuredImgVisibility ? "text.primary" : "text.disabled"
                 }
               >
-                Feature image max height (16:9): {props.featureImgMaxHeight} mm
+                {t("drawer.featureImageHeight", {
+                  n: props.featureImgMaxHeight,
+                })}
               </Typography>
               <Slider
                 aria-labelledby="feature-img-height-label"
@@ -273,7 +278,7 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
             </ListItemIcon>
             <Box sx={{ flex: 1, minWidth: 0, pr: 2, whiteSpace: "normal" }}>
               <Typography variant="body2" id="body-img-height-label">
-                Text image max height: {props.bodyImgMaxHeight} mm
+                {t("drawer.bodyImageHeight", { n: props.bodyImgMaxHeight })}
               </Typography>
               <Slider
                 aria-labelledby="body-img-height-label"
@@ -293,7 +298,7 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
             </ListItemIcon>
             <Box sx={{ flex: 1, minWidth: 0, pr: 2, whiteSpace: "normal" }}>
               <Typography variant="body2" id="tweet-width-label">
-                Tweet card width: {props.tweetWidth} mm
+                {t("drawer.tweetWidth", { n: props.tweetWidth })}
               </Typography>
               <Slider
                 aria-labelledby="tweet-width-label"
@@ -304,8 +309,7 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
                 onChange={(_, v) => props.setTweetWidth(v as number)}
               />
               <Typography variant="caption" color="text.secondary">
-                Paper size: A4 (210 × 297 mm, margin 12 mm). Printable area: 186
-                × 273 mm.
+                {t("drawer.paperNote")}
               </Typography>
             </Box>
           </ListItem>
@@ -323,7 +327,7 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
                 }}
               />
             }
-            label={`View counter`}
+            label={t("drawer.viewCounter")}
           />
         </ListItem>
         <ListItem key={"Good counter switch"}>
@@ -339,7 +343,7 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
                 }}
               />
             }
-            label={`Good counter`}
+            label={t("drawer.goodCounter")}
           />
         </ListItem>
         <ListItem key={"Award switch"}>
@@ -355,7 +359,7 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
                 }}
               />
             }
-            label={`Awards`}
+            label={t("drawer.awards")}
           />
         </ListItem>
       </List>
@@ -378,16 +382,16 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
                 }}
               />
             }
-            label={`Viewing rules`}
+            label={t("drawer.viewingRules")}
           />
         </ListItem>
         {(
           [
-            ["photo", "Photo OK"],
-            ["video", "Video OK"],
-            ["touch", "Touch"],
-            ["try", "Try"],
-            ["sns", "SNS share OK"],
+            ["photo", t("drawer.photoOk")],
+            ["video", t("drawer.videoOk")],
+            ["touch", t("drawer.touch")],
+            ["try", t("drawer.try")],
+            ["sns", t("drawer.snsOk")],
           ] as const
         ).map(([key, label]) => (
           <ListItem key={`viewing-rule-${key}`} sx={{ pl: 12 }}>
@@ -428,7 +432,7 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
                   }}
                 >
                   <ToggleButton value="ok">OK</ToggleButton>
-                  <ToggleButton value="ask">ask staff</ToggleButton>
+                  <ToggleButton value="ask">{t("rule.ask")}</ToggleButton>
                   <ToggleButton value="ng">NG</ToggleButton>
                 </ToggleButtonGroup>
               </Box>
@@ -469,7 +473,7 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
                 }
               />
             }
-            label={"footer"}
+            label={t("drawer.footer")}
           />
         </ListItem>
         <ListItem key="page number item">
@@ -485,7 +489,7 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
                 }}
               />
             }
-            label={"page number"}
+            label={t("drawer.pageNumber")}
           />
         </ListItem>
       </List>
@@ -493,6 +497,27 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
       <Divider />
       {/* link to the source code; the text is hidden when the drawer is folded */}
       <List>
+        <ListItem key="language">
+          <ListItemIcon>
+            <TranslateIcon />
+          </ListItemIcon>
+          {props.open ? (
+            <ToggleButtonGroup
+              exclusive
+              size="small"
+              aria-label={t("drawer.language")}
+              value={lang}
+              onChange={(_, v) => {
+                if (v) {
+                  setLang(v);
+                }
+              }}
+            >
+              <ToggleButton value="ja">日本語</ToggleButton>
+              <ToggleButton value="en">English</ToggleButton>
+            </ToggleButtonGroup>
+          ) : null}
+        </ListItem>
         <ListItem key="github repository">
           <ListItemIcon>
             <Link
@@ -500,7 +525,7 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
               target="_blank"
               rel="noopener noreferrer"
               color="inherit"
-              aria-label="GitHub repository"
+              aria-label={t("drawer.github")}
               sx={{ display: "flex" }}
             >
               <GitHubIcon />
@@ -513,7 +538,7 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
               rel="noopener noreferrer"
               underline="hover"
             >
-              GitHub repository
+              {t("drawer.github")}
             </Link>
           ) : null}
         </ListItem>

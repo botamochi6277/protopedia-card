@@ -15,13 +15,14 @@ import Typography from "@mui/material/Typography";
 
 import UpdateIcon from "@mui/icons-material/Update";
 
-import { isValidToken } from "./api";
+import { type FetchError, isValidToken } from "./api";
+import { useLang } from "./i18n";
 
 type FetchDialogProps = {
   open: boolean;
   loading: boolean;
   // result of the last fetch: it is shown right under the button
-  error: { severity: "warning" | "error"; msg: string } | null;
+  error: FetchError | null;
   initialToken: string;
   initialPrototypeId: string;
   onSubmit: (token: string, prototypeId: number) => void;
@@ -30,19 +31,20 @@ type FetchDialogProps = {
 
 // Asks the access token and the prototype id. The sample card is visible behind it.
 const FetchDialog = (props: FetchDialogProps) => {
+  const { t } = useLang();
   const [token, setToken] = React.useState(props.initialToken);
   const [prototypeId, setPrototypeId] = React.useState(
     props.initialPrototypeId,
   );
-  const [tokenError, setTokenError] = React.useState("");
-  const [idError, setIdError] = React.useState("");
+  const [tokenError, setTokenError] = React.useState(false);
+  const [idError, setIdError] = React.useState(false);
 
   const submit = () => {
     // input validation
     const tokenOk = isValidToken(token);
-    setTokenError(tokenOk ? "" : "token must be 32 letters");
+    setTokenError(!tokenOk);
     const id = Number(prototypeId);
-    setIdError(id ? "" : "ID must be numbers");
+    setIdError(!id);
     if (tokenOk && id) {
       props.onSubmit(token.match(/[a-f0-9]{32}/)![0], id);
     }
@@ -59,12 +61,10 @@ const FetchDialog = (props: FetchDialogProps) => {
       // the sample behind the dialog is a part of the explanation
       slotProps={{ backdrop: { sx: { backgroundColor: "rgba(0,0,0,0.3)" } } }}
     >
-      <DialogTitle>Make a caption card of your prototype</DialogTitle>
+      <DialogTitle>{t("dialog.title")}</DialogTitle>
       <DialogContent>
         <DialogContentText sx={{ mb: 2 }}>
-          The card behind this dialog is a sample. To make the card of your
-          prototype, enter the access token of ProtoPedia API and the id of the
-          prototype.
+          {t("dialog.intro")}
         </DialogContentText>
         <form
           onSubmit={(event) => {
@@ -78,22 +78,23 @@ const FetchDialog = (props: FetchDialogProps) => {
               fullWidth
               autoFocus
               id="access-token"
-              label="access token"
+              label={t("dialog.token")}
               value={token}
-              error={tokenError.length > 0}
+              error={tokenError}
               helperText={
-                tokenError || (
+                tokenError ? (
+                  t("dialog.tokenInvalid")
+                ) : (
                   <>
-                    Get it from{" "}
+                    {t("dialog.tokenHelpBefore")}
                     <Link
                       href="https://protopedia.net/settings/application"
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      the personal setting page
+                      {t("dialog.tokenHelpLink")}
                     </Link>
-                    . It is kept only in this browser and sent only to
-                    protopedia.net.
+                    {t("dialog.tokenHelpAfter")}
                   </>
                 )
               }
@@ -105,13 +106,15 @@ const FetchDialog = (props: FetchDialogProps) => {
               required
               fullWidth
               id="prototype-id"
-              label="prototype id"
+              label={t("dialog.id")}
               value={prototypeId}
-              error={idError.length > 0}
+              error={idError}
               helperText={
-                idError || (
+                idError ? (
+                  t("dialog.idInvalid")
+                ) : (
                   <>
-                    The number in the url:{" "}
+                    {t("dialog.idHelp")}{" "}
                     <Typography
                       component="span"
                       variant="caption"
@@ -139,17 +142,19 @@ const FetchDialog = (props: FetchDialogProps) => {
                 )
               }
             >
-              {props.loading ? "Fetching..." : "Fetch Data"}
+              {props.loading ? t("drawer.fetching") : t("dialog.fetch")}
             </Button>
             {props.error ? (
-              <Alert severity={props.error.severity}>{props.error.msg}</Alert>
+              <Alert severity={props.error.severity}>
+                {t(props.error.key, props.error.params)}
+              </Alert>
             ) : null}
           </Stack>
         </form>
       </DialogContent>
       <DialogActions>
         <Button onClick={props.onClose} disabled={props.loading}>
-          Keep the sample
+          {t("dialog.keepSample")}
         </Button>
       </DialogActions>
     </Dialog>

@@ -1,10 +1,12 @@
 import { Card, CardContent, CardMedia, Typography } from "@mui/material";
 
 import Markdown from "./Markdown";
+import { useLang } from "./i18n";
 import MyAppBar from "./MyAppBar";
 import { PAGE_HEIGHT } from "./PrintStyles";
 
 const SystemStructureCard = (props: { prototypeData: PrototypeData }) => {
+  const { t } = useLang();
   return (
     // fills the page even if the content is short (a bit shorter than the printable
     // height so that it never spills to the next page); long content just grows
@@ -15,7 +17,7 @@ const SystemStructureCard = (props: { prototypeData: PrototypeData }) => {
       ) : null}
       <CardContent>
         <Typography variant="h5" component="div" sx={{ fontWeight: "bold" }}>
-          システム構成
+          {t("card.system")}
         </Typography>
         <Markdown md={props.prototypeData.system_description} />
       </CardContent>

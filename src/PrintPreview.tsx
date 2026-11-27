@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Box } from "@mui/material";
 
+import { useLang } from "./i18n";
 import PrototypeCard from "./PrototypeCard";
 import SystemStructureCard from "./SystemStructureCard";
 import StoryCard from "./StoryCard";
@@ -126,6 +127,7 @@ const Sheet = (props: {
 
 // all cards as the papers of the print; empty sections are omitted like in the print
 const PrintPreview = (props: PrintPreviewProps) => {
+  const { lang } = useLang();
   const d = props.prototypeData;
   // layout inputs: the preview is paginated again when one of them changes
   const deps = [
@@ -139,6 +141,7 @@ const PrintPreview = (props: PrintPreviewProps) => {
     props.featureImgMaxHeight,
     props.bodyImgMaxHeight,
     props.tweetWidth,
+    lang,
   ];
 
   const sections = [

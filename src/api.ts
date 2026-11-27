@@ -1,5 +1,7 @@
 import axios from "axios";
 
+import type { MessageKey, Params } from "./i18n";
+
 const API_URL = "https://protopedia.net/v2/api/prototype/list";
 
 export const TOKEN_KEY = "api_token";
@@ -8,12 +10,18 @@ export const PROTOTYPE_ID_KEY = "prototype_id";
 // the token is 32 hex letters
 export const isValidToken = (token: string) => /[a-f0-9]{32}/.test(token);
 
+// the failure of a fetch: the text is made where it is shown (language of the user)
+export type FetchError = {
+  severity: "warning" | "error";
+  key: MessageKey;
+  params: Params;
+};
+
 export type FetchResult =
-  | { ok: true; results: PrototypeRawData[] }
-  | { ok: false; severity: "warning" | "error"; msg: string };
+  { ok: true; results: PrototypeRawData[] } | ({ ok: false } & FetchError);
 
 // Fetch a prototype from ProtoPedia API Ver 2.0. Never throws: the failure is returned
-// with a message for the user.
+// with the message for the user.
 export const fetchPrototype = async (
   token: string,
   prototypeId: number,
@@ -32,7 +40,8 @@ export const fetchPrototype = async (
       return {
         ok: false,
         severity: "warning",
-        msg: `No prototype-${prototypeId} in ProtoPedia-API`,
+        key: "error.noPrototype",
+        params: { id: prototypeId },
       };
     }
     return { ok: true, results };
@@ -42,12 +51,29 @@ export const fetchPrototype = async (
     const status: number = axios.isAxiosError(error)
       ? (error.response?.status ?? 0)
       : 0;
-    const msg =
-      status === 401 || status === 403
-        ? `Access denied (${status}): check the access token`
-        : status > 0
-          ? `Fail to fetch prototype-${prototypeId} (HTTP ${status})`
-          : `Network error: ${error instanceof Error ? error.message : error}`;
-    return { ok: false, severity: "error", msg };
+    if (status === 401 || status === 403) {
+      return {
+        ok: false,
+        severity: "error",
+        key: "error.denied",
+        params: { status },
+      };
+    }
+    if (status > 0) {
+      return {
+        ok: false,
+        severity: "error",
+        key: "error.http",
+        params: { id: prototypeId, status },
+      };
+    }
+    return {
+      ok: false,
+      severity: "error",
+      key: "error.network",
+      params: {
+        message: error instanceof Error ? error.message : String(error),
+      },
+    };
   }
 };
