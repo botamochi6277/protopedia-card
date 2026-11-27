@@ -26,6 +26,13 @@ const safeGet = (key: string) => {
   }
 };
 
+// "YYYY-MM-DD" of today in the local time
+const today = () => {
+  const d = new Date();
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+};
+
 const App = () => {
   const { t } = useLang();
   // params
@@ -36,6 +43,8 @@ const App = () => {
 
   // the data source: the sample until a prototype is fetched
   const [prototypeId, setPrototypeId] = React.useState<number | null>(null);
+  // the day the card was made: the counters of the card are of that day
+  const [cardDate, setCardDate] = React.useState(today);
   const [fetching, setFetching] = React.useState(false);
   const [fetchError, setFetchError] = React.useState<FetchError | null>(null);
   const [fetchDialogOpen, setFetchDialogOpen] = React.useState(false);
@@ -127,6 +136,7 @@ const App = () => {
     setFetching(false);
     if (result.ok) {
       parseProtoTypeRawData(result.results);
+      setCardDate(today());
       setPrototypeId(id);
       setFetchDialogOpen(false);
       try {
@@ -256,6 +266,7 @@ const App = () => {
           viewingRules={viewingRules}
           awardVisibility={awardVisibility}
           footerVisibility={footerVisibility}
+          cardDate={cardDate}
           pageNumberVisibility={pageNumberVisibility}
           featureImgMaxHeight={featureImgMaxHeight}
           bodyImgMaxHeight={bodyImgMaxHeight}

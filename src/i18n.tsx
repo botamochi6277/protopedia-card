@@ -40,8 +40,9 @@ const en = {
   "rule.ask": "ask staff",
   // cards
   "card.qr": "Scan to see this prototype on ProtoPedia",
-  "card.created": "Created",
+  "card.updated": "Updated",
   "card.released": "Released",
+  "card.cardCreated": "Card created",
   "card.system": "System structure",
   "card.story": "Story",
   "card.footer":
@@ -107,8 +108,9 @@ const ja: Record<MessageKey, string> = {
   "rule.sns": "SNS共有",
   "rule.ask": "スタッフに確認",
   "card.qr": "QRコードで ProtoPedia のページを開く",
-  "card.created": "作成",
+  "card.updated": "更新",
   "card.released": "公開",
+  "card.cardCreated": "カード作成",
   "card.system": "システム構成",
   "card.story": "ストーリー",
   "card.footer":

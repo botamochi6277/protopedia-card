@@ -16,6 +16,7 @@ type PrintPreviewProps = {
   awardVisibility: boolean;
   viewingRules: ViewingRules;
   footerVisibility: boolean;
+  cardDate: string;
   pageNumberVisibility: boolean;
   featureImgMaxHeight: number; // mm
   bodyImgMaxHeight: number; // mm
@@ -138,6 +139,7 @@ const PrintPreview = (props: PrintPreviewProps) => {
     props.awardVisibility,
     props.viewingRules,
     props.footerVisibility,
+    props.cardDate,
     props.featureImgMaxHeight,
     props.bodyImgMaxHeight,
     props.tweetWidth,
@@ -156,6 +158,7 @@ const PrintPreview = (props: PrintPreviewProps) => {
           awardVisibility={props.awardVisibility}
           viewingRules={props.viewingRules}
           footerVisibility={props.footerVisibility}
+          cardDate={props.cardDate}
         />
       ),
     },

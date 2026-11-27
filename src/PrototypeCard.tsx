@@ -280,6 +280,7 @@ function PrototypeCard(props: {
   viewCounterVisibility?: boolean;
   goodCounterVisibility?: boolean;
   awardVisibility?: boolean;
+  cardDate?: string; // "YYYY-MM-DD": when the card was made (data fetched)
   viewingRules?: ViewingRules;
   footerVisibility?: boolean;
   // imageList row height
@@ -487,13 +488,22 @@ function PrototypeCard(props: {
                 component="div"
               >
                 {[
-                  [t("card.created"), prototypeData.create_at],
+                  [t("card.updated"), prototypeData.update_at],
                   [t("card.released"), prototypeData.release_at],
                 ]
                   .filter(([, v]) => v)
                   .map(([k, v]) => `${k}: ${v.slice(0, 10)}`)
                   .join(" · ")}
               </Typography>
+              {props.cardDate ? (
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  component="div"
+                >
+                  {t("card.cardCreated")}: {props.cardDate}
+                </Typography>
+              ) : null}
             </Box>
           </Stack>
         </Box>
