@@ -1,6 +1,5 @@
 import * as React from "react";
 import { Avatar, Box, Link, Stack, Typography } from "@mui/material";
-import PlayCircleIcon from "@mui/icons-material/PlayCircle";
 
 type TweetData = {
   url: string;
@@ -28,7 +27,7 @@ const MediaItem = (props: { media: TweetMedia }) => {
       />
     );
   }
-  // video / gif: thumbnail with a play mark; gray box when there is no thumbnail
+  // video / gif: thumbnail (no play mark); gray box when there is no thumbnail
   return (
     <Box
       sx={{
@@ -43,12 +42,8 @@ const MediaItem = (props: { media: TweetMedia }) => {
           : undefined,
         backgroundSize: "cover",
         backgroundPosition: "center",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
       }}
     >
-      <PlayCircleIcon sx={{ fontSize: 56, color: "#ffffff" }} />
       <Typography
         variant="caption"
         sx={{ position: "absolute", right: 6, bottom: 4, color: "#ffffff" }}

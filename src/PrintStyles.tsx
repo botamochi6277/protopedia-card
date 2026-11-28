@@ -31,6 +31,21 @@ const PrintStyles = (props: {
         fontFamily:
           '"Roboto Mono", "Noto Sans JP", ui-monospace, "Courier New", monospace',
       },
+      // markdown tables: horizontal rules (a thicker one under the header)
+      ".print-sheet table": {
+        borderCollapse: "collapse",
+        width: "100%",
+        marginBottom: "1em",
+      },
+      ".print-sheet th, .print-sheet td": {
+        borderBottom: "1px solid #bdbdbd",
+        padding: "4px 8px",
+        textAlign: "left",
+        verticalAlign: "top",
+      },
+      ".print-sheet thead th": {
+        borderBottom: "2px solid #616161",
+      },
       // main image: fixed 16:9 (cropped), shrunk as a whole when the height limit is small
       "img.feature-img": {
         aspectRatio: FEATURE_IMG_ASPECT,
