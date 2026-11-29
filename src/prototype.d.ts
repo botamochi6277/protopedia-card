@@ -1,38 +1,39 @@
 
+// ProtoPedia API Ver 2.0 (prototype/list) result item
 type PrototypeRawData = {
-  image1: string,
-  image2: string,
-  image3: string,
-  image4: string,
-  image5: string,
   prototypeNm: string,
   status: number,
-  summary: string,
-  userNm: string,
-  teamNm: string,
-  materialNm: string,
-  tags: string,
+  summary?: string,
+  users?: string, // pipe-separated, "name@id"
+  teamNm?: string,
+  materials?: string, // pipe-separated
+  tags?: string, // pipe-separated
+  awards?: string, // pipe-separated, absent when no award
   id: number,
-  mainUrl: string,// main image filename
-  createAt: string,
-  releaseAt: string,
-  updateAt: string,
-  freeComment: string,
-  systemDescription: string,
-  systemImage: string, // image url
+  mainUrl: string, // main image url
+  createDate: string, // "YYYY-MM-DD HH:MM:SS.S" (JST)
+  releaseDate?: string,
+  updateDate: string,
+  freeComment?: string,
+  systemDescription?: string,
   goodCount: number,
   viewCount: number,
+}
+
+type PrototypeListResponse = {
+  count: number,
+  results?: PrototypeRawData[],
 }
 
 type PrototypeData = {
   name: string,
   summary: string,
   developing_status: number,
-  images: string[],
   developer: string,
   team: string,
   tags: string[],
   materials: string[],
+  awards: string[],
   prototype_id: number,
   main_img: string,
   create_at: string,
@@ -47,9 +48,14 @@ type PrototypeData = {
 }
 
 
-type NotificationItem = {
-  status: number
-  msg: string
+// viewing rules of the exhibit; not in the API, set by hand in the drawer
+type ViewingRules = {
+  visible: boolean, // show the viewing rules
+  photo: boolean, // photographing is OK
+  video: boolean, // video recording is OK
+  touch: "ok" | "ask" | "ng", // touching (for exhibits to look at): OK / ask staff / NG
+  try: "ok" | "ask" | "ng", // trying (for exhibits to experience): OK / ask staff / NG
+  sns: boolean, // sharing on SNS is OK
 }
 
 type CraftMaterialItem = {

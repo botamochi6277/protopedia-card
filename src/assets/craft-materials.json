@@ -54,7 +54,27 @@
         },
         {
             "material": "ChatGPT",
-            "icon": "OpenAI"
+            "icon": "https://cdn.jsdelivr.net/npm/simple-icons@13.0.0/icons/openai.svg"
+        },
+        {
+            "material": "Bambu",
+            "icon": "bambulab"
+        },
+        {
+            "material": "Creality",
+            "icon": "creality"
+        },
+        {
+            "material": "Elegoo",
+            "icon": "elegoo"
+        },
+        {
+            "material": "Anycubic",
+            "icon": "anycubic"
+        },
+        {
+            "material": "Flashforge",
+            "icon": "flashforge"
         },
         {
             "material": "3Dプリンター",
@@ -67,6 +87,22 @@
         {
             "material": "M5Stack",
             "icon": "m5stack.svg"
+        },
+        {
+            "material": "ESP32",
+            "icon": "espressif"
+        },
+        {
+            "material": "KiCad",
+            "icon": "kicad"
+        },
+        {
+            "material": "Adafruit",
+            "icon": "adafruit"
+        },
+        {
+            "material": "SparkFun",
+            "icon": "sparkfun"
         },
         {
             "material": "ｽﾀｯｸﾁｬﾝ",

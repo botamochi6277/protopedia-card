@@ -1,50 +1,49 @@
 import {
   Button,
   IconButton,
-  FormControl,
-  FormLabel,
-  Radio,
-  RadioGroup,
   List,
   Divider,
   ListItem,
   ListItemIcon,
   FormControlLabel,
   Switch,
-  Pagination,
-  Alert,
   Slider,
-  InputLabel,
-  Select,
-  MenuItem,
+  Typography,
+  Box,
+  Link,
+  Stack,
+  CircularProgress,
+  ToggleButton,
+  ToggleButtonGroup,
 } from "@mui/material";
-import { Theme, Breakpoint, CSSObject, styled } from "@mui/material/styles";
+import { Theme, CSSObject, styled } from "@mui/material/styles";
 import MuiDrawer from "@mui/material/Drawer";
 // icons
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import HeightIcon from "@mui/icons-material/Height";
 import ImageIcon from "@mui/icons-material/Image";
 import LabelIcon from "@mui/icons-material/Label";
-import PrintIcon from "@mui/icons-material/Print";
+import NumbersIcon from "@mui/icons-material/Numbers";
 import UpdateIcon from "@mui/icons-material/Update";
-import ArticleIcon from "@mui/icons-material/Article";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import RuleIcon from "@mui/icons-material/Rule";
+import WallpaperIcon from "@mui/icons-material/Wallpaper";
+import TwitterIcon from "@mui/icons-material/Twitter";
+import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import ThumbUpAltIcon from "@mui/icons-material/ThumbUpAlt";
-import InfoIcon from "@mui/icons-material/Info";
+import GitHubIcon from "@mui/icons-material/GitHub";
+import TranslateIcon from "@mui/icons-material/Translate";
 
 // internal
 import DrawerHeader from "./DrawerHeader";
-import MyForm from "./MyForm";
+import { useLang } from "./i18n";
+import {
+  BODY_IMG_MAX_HEIGHT_RANGE,
+  TWEET_WIDTH_RANGE,
+  FEATURE_IMG_MAX_HEIGHT_RANGE,
+} from "./PrintStyles";
 
-const ApiAlert = (props: { notification: NotificationItem }) => {
-  if (200 <= props.notification.status && props.notification.status < 300) {
-    return <Alert security="success">{props.notification.msg}</Alert>;
-  }
-  if (400 <= props.notification.status) {
-    return <Alert security="warning">{props.notification.msg}</Alert>;
-  }
-};
+const REPOSITORY_URL = "https://github.com/botamochi6277/protopedia-card";
 
 const drawerWidth = 400;
 
@@ -74,27 +73,30 @@ type MyDrawerMenuProps = {
   theme: Theme;
   open: boolean;
   setOpen: (b: boolean) => void;
-  pageNumber: number;
-  setPageNumber: (n: number) => void;
-  setPrototypeData: (data: any) => void;
-  notification: NotificationItem;
-  setNotification: (obj: NotificationItem) => void;
-  containerWidth: Breakpoint;
-  setContainerWidth: (bp: Breakpoint) => void;
+  // the data source: the sample (null) or a prototype of ProtoPedia
+  prototypeId: number | null;
+  fetching: boolean;
+  onOpenFetchDialog: () => void;
   featuredImgVisibility: boolean;
   setFeaturedImgVisibility: (b: boolean) => void;
   viewCounterVisibility: boolean;
   setViewCounterVisibility: (b: boolean) => void;
   goodCounterVisibility: boolean;
   setGoodCounterVisibility: (b: boolean) => void;
-  imgsVisibility: boolean[];
-  setImgsVisibility: (b: boolean[]) => void;
-  imgRowHeight: number;
-  setImgRowHeight: (n: number) => void;
+  viewingRules: ViewingRules;
+  setViewingRules: (p: ViewingRules) => void;
+  awardVisibility: boolean;
+  setAwardVisibility: (b: boolean) => void;
   footerVisibility: boolean;
   setFooterVisibility: (b: boolean) => void;
-  mainImageIdx: number;
-  setMainImageIdx: (n: number) => void;
+  pageNumberVisibility: boolean;
+  setPageNumberVisibility: (b: boolean) => void;
+  featureImgMaxHeight: number;
+  setFeatureImgMaxHeight: (n: number) => void;
+  bodyImgMaxHeight: number;
+  tweetWidth: number;
+  setTweetWidth: (n: number) => void;
+  setBodyImgMaxHeight: (n: number) => void;
 };
 
 type OpenObj = {
@@ -105,7 +107,7 @@ const Drawer = styled(
   MuiDrawer, // component
   {
     shouldForwardProp: (prop) => prop !== "open",
-  } // [options]
+  }, // [options]
 )(
   ({ theme }) => ({
     width: drawerWidth,
@@ -128,23 +130,11 @@ const Drawer = styled(
         },
       },
     ],
-  }) //styles
+  }), //styles
 );
 
 const MyDrawerMenu = (props: MyDrawerMenuProps) => {
-  const featureImageCandidates = [-1].concat(
-    props.imgsVisibility.map((_, i) => i)
-  );
-
-  const handleImgChange = (
-    event: React.ChangeEvent<HTMLInputElement>,
-    index: number
-  ) => {
-    let new_array = props.imgsVisibility.concat();
-    new_array[index] = event.target.checked;
-    props.setImgsVisibility(new_array);
-  };
-
+  const { lang, setLang, t } = useLang();
   return (
     <Drawer
       variant="permanent"
@@ -170,19 +160,16 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
               )
             }
           >
-            Fold
+            {t("drawer.fold")}
           </Button>
         ) : null}
       </DrawerHeader>
+      {/* a line under FOLD while the drawer is open */}
+      {props.open ? <Divider /> : null}
 
-      {/* List of actions */}
-      <List>
-        <ListItem
-          key={"open menu"}
-          sx={{
-            display: props.open ? "none" : "inherit",
-          }}
-        >
+      {/* the button to open the drawer, only while it is folded */}
+      <List sx={{ display: props.open ? "none" : "block" }}>
+        <ListItem key={"open menu"}>
           <IconButton
             onClick={() => {
               props.setOpen(true);
@@ -193,122 +180,58 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
             <ChevronRightIcon />
           </IconButton>
         </ListItem>
-        <ListItem key={"print"}>
-          <ListItemIcon>
-            <IconButton color="primary" sx={{ padding: 0 }}>
-              <PrintIcon />
-            </IconButton>
-          </ListItemIcon>
-          <Button
-            startIcon={<PrintIcon />}
-            onClick={window.print}
-            variant="contained"
-          >
-            Print
-          </Button>
-        </ListItem>
-        <ListItem>
-          <ListItemIcon>
-            <ArticleIcon />
-          </ListItemIcon>
-          <Pagination
-            count={3}
-            page={props.pageNumber}
-            onChange={(_, v) => props.setPageNumber(v)}
-            sx={{
-              display: props.open ? "inherit" : "none",
-            }}
-          />
-        </ListItem>
       </List>
 
-      <Divider />
+      {!props.open ? <Divider /> : null}
 
       <List>
-        {props.notification.msg.length > 0 ? (
-          <ListItem>
-            <ListItemIcon>
-              <InfoIcon />
-            </ListItemIcon>
-            <ApiAlert notification={props.notification} />
-          </ListItem>
-        ) : null}
-        <ListItem key="fetch data item">
+        <ListItem key="data source item">
           <ListItemIcon>
             <UpdateIcon />
           </ListItemIcon>
           {props.open ? (
-            <MyForm
-              setPrototypeData={props.setPrototypeData}
-              setNotification={props.setNotification}
-            />
+            <Stack
+              direction="row"
+              alignItems="center"
+              spacing={1}
+              sx={{ flex: 1, minWidth: 0, pr: 2 }}
+            >
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography variant="caption" color="text.secondary">
+                  {t("drawer.data")}
+                </Typography>
+                <Typography variant="body1" noWrap>
+                  {props.fetching
+                    ? t("drawer.fetching")
+                    : props.prototypeId
+                      ? t("drawer.prototype", { id: props.prototypeId })
+                      : t("drawer.sample")}
+                </Typography>
+              </Box>
+              <Button
+                variant="outlined"
+                size="small"
+                disabled={props.fetching}
+                startIcon={
+                  props.fetching ? (
+                    <CircularProgress size={16} color="inherit" />
+                  ) : undefined
+                }
+                onClick={props.onOpenFetchDialog}
+              >
+                {t("drawer.change")}
+              </Button>
+            </Stack>
           ) : null}
         </ListItem>
       </List>
 
       <Divider />
-      {/* Card width radio */}
-      <List>
-        <ListItem key="card width item">
-          <ListItemIcon>
-            <HeightIcon sx={{ transform: "rotate(90deg)" }} />
-          </ListItemIcon>
-
-          <FormControl
-            sx={{
-              display: props.open ? "inherit" : "none",
-            }}
-          >
-            <FormLabel>Card width</FormLabel>
-            <RadioGroup
-              row
-              value={props.containerWidth}
-              onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                props.setContainerWidth(event.target.value as Breakpoint);
-              }}
-            >
-              <FormControlLabel value={"xs"} control={<Radio />} label="xs" />
-              <FormControlLabel value={"sm"} control={<Radio />} label="sm" />
-              <FormControlLabel value={"md"} control={<Radio />} label="md" />
-            </RadioGroup>
-          </FormControl>
-        </ListItem>
-      </List>
-      <Divider />
       <List>
         <ListItem key={"feature image selector"}>
           <ListItemIcon>
-            <ImageIcon />
+            <WallpaperIcon />
           </ListItemIcon>
-          <FormControl>
-            <InputLabel id="main-image-select-label">Feature Image</InputLabel>
-            <Select
-              labelId="main-image-select-label"
-              id="main-image-select"
-              value={props.mainImageIdx}
-              label="Feature Image"
-              onChange={(event) => {
-                props.setMainImageIdx(event.target.value as number);
-                console.log(`main image index: ${event.target.value}`);
-              }}
-            >
-              {featureImageCandidates.map((_, i) => {
-                if (i == 0) {
-                  return (
-                    <MenuItem value={i - 1} key={`invisible-feature-image`}>
-                      Invisible
-                    </MenuItem>
-                  );
-                }
-                return (
-                  <MenuItem value={i - 1} key={`main-image-MenuItem -${i}`}>
-                    Image-{i}
-                  </MenuItem>
-                );
-              })}
-            </Select>
-          </FormControl>
-          {/*           
           <FormControlLabel
             control={
               <Switch
@@ -318,9 +241,79 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
                 }}
               />
             }
-            label={`Featured image`}
-          /> */}
+            label={t("drawer.featureImage")}
+          />
         </ListItem>
+        {props.open ? (
+          <ListItem key={"feature image height"}>
+            <ListItemIcon />
+            <Box sx={{ flex: 1, minWidth: 0, pr: 2, whiteSpace: "normal" }}>
+              <Typography
+                variant="body2"
+                id="feature-img-height-label"
+                color={
+                  props.featuredImgVisibility ? "text.primary" : "text.disabled"
+                }
+              >
+                {t("drawer.featureImageHeight", {
+                  n: props.featureImgMaxHeight,
+                })}
+              </Typography>
+              <Slider
+                aria-labelledby="feature-img-height-label"
+                disabled={!props.featuredImgVisibility}
+                value={props.featureImgMaxHeight}
+                min={FEATURE_IMG_MAX_HEIGHT_RANGE.min}
+                max={FEATURE_IMG_MAX_HEIGHT_RANGE.max}
+                step={5}
+                onChange={(_, v) => props.setFeatureImgMaxHeight(v as number)}
+              />
+            </Box>
+          </ListItem>
+        ) : null}
+        {props.open ? (
+          <ListItem key={"body image height"}>
+            <ListItemIcon>
+              <ImageIcon />
+            </ListItemIcon>
+            <Box sx={{ flex: 1, minWidth: 0, pr: 2, whiteSpace: "normal" }}>
+              <Typography variant="body2" id="body-img-height-label">
+                {t("drawer.bodyImageHeight", { n: props.bodyImgMaxHeight })}
+              </Typography>
+              <Slider
+                aria-labelledby="body-img-height-label"
+                value={props.bodyImgMaxHeight}
+                min={BODY_IMG_MAX_HEIGHT_RANGE.min}
+                max={BODY_IMG_MAX_HEIGHT_RANGE.max}
+                step={5}
+                onChange={(_, v) => props.setBodyImgMaxHeight(v as number)}
+              />
+            </Box>
+          </ListItem>
+        ) : null}
+        {props.open ? (
+          <ListItem key={"tweet width"}>
+            <ListItemIcon>
+              <TwitterIcon />
+            </ListItemIcon>
+            <Box sx={{ flex: 1, minWidth: 0, pr: 2, whiteSpace: "normal" }}>
+              <Typography variant="body2" id="tweet-width-label">
+                {t("drawer.tweetWidth", { n: props.tweetWidth })}
+              </Typography>
+              <Slider
+                aria-labelledby="tweet-width-label"
+                value={props.tweetWidth}
+                min={TWEET_WIDTH_RANGE.min}
+                max={TWEET_WIDTH_RANGE.max}
+                step={5}
+                onChange={(_, v) => props.setTweetWidth(v as number)}
+              />
+              <Typography variant="caption" color="text.secondary">
+                {t("drawer.paperNote")}
+              </Typography>
+            </Box>
+          </ListItem>
+        ) : null}
         <ListItem key={"View counter switch"}>
           <ListItemIcon>
             <VisibilityIcon />
@@ -334,7 +327,7 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
                 }}
               />
             }
-            label={`View counter`}
+            label={t("drawer.viewCounter")}
           />
         </ListItem>
         <ListItem key={"Good counter switch"}>
@@ -350,45 +343,120 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
                 }}
               />
             }
-            label={`Good counter`}
+            label={t("drawer.goodCounter")}
           />
         </ListItem>
-
-        {props.imgsVisibility.map((img, i) => {
-          return (
-            <ListItem key={`img-${img}-${i}`}>
-              <ListItemIcon>
-                <ImageIcon />
-              </ListItemIcon>
+        <ListItem key={"Award switch"}>
+          <ListItemIcon>
+            <EmojiEventsIcon />
+          </ListItemIcon>
+          <FormControlLabel
+            control={
+              <Switch
+                checked={props.awardVisibility}
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                  props.setAwardVisibility(event.target.checked);
+                }}
+              />
+            }
+            label={t("drawer.awards")}
+          />
+        </ListItem>
+      </List>
+      <Divider />
+      {/* viewing rules: not in the API, set by hand */}
+      <List>
+        <ListItem key={"Viewing rules switch"}>
+          <ListItemIcon>
+            <RuleIcon />
+          </ListItemIcon>
+          <FormControlLabel
+            control={
+              <Switch
+                checked={props.viewingRules.visible}
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                  props.setViewingRules({
+                    ...props.viewingRules,
+                    visible: event.target.checked,
+                  });
+                }}
+              />
+            }
+            label={t("drawer.viewingRules")}
+          />
+        </ListItem>
+        {(
+          [
+            ["photo", t("drawer.photoOk")],
+            ["video", t("drawer.videoOk")],
+            ["touch", t("drawer.touch")],
+            ["try", t("drawer.try")],
+            ["sns", t("drawer.snsOk")],
+          ] as const
+        ).map(([key, label]) => (
+          <ListItem key={`viewing-rule-${key}`} sx={{ pl: 12 }}>
+            {key === "touch" || key === "try" ? (
+              // OK / ask staff / NG
+              <Box
+                sx={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "flex-start",
+                  gap: 0.5,
+                  ml: "7px",
+                }}
+              >
+                {/* the label is above the control, as in the sliders */}
+                <Typography
+                  variant="body2"
+                  color={
+                    props.viewingRules.visible
+                      ? "text.primary"
+                      : "text.disabled"
+                  }
+                >
+                  {label}
+                </Typography>
+                <ToggleButtonGroup
+                  exclusive
+                  size="small"
+                  disabled={!props.viewingRules.visible}
+                  value={props.viewingRules[key]}
+                  onChange={(_, v) => {
+                    if (v) {
+                      props.setViewingRules({
+                        ...props.viewingRules,
+                        [key]: v,
+                      });
+                    }
+                  }}
+                >
+                  <ToggleButton value="ok">OK</ToggleButton>
+                  <ToggleButton value="ask">{t("rule.ask")}</ToggleButton>
+                  <ToggleButton value="ng">NG</ToggleButton>
+                </ToggleButtonGroup>
+              </Box>
+            ) : (
               <FormControlLabel
+                sx={{ ml: 0 }}
+                disabled={!props.viewingRules.visible}
                 control={
                   <Switch
-                    checked={props.imgsVisibility[i]}
+                    size="small"
+                    checked={props.viewingRules[key]}
                     onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                      handleImgChange(event, i);
+                      props.setViewingRules({
+                        ...props.viewingRules,
+                        [key]: event.target.checked,
+                      });
                     }}
                   />
                 }
-                label={`Image-${i + 1}`}
+                label={label}
               />
-            </ListItem>
-          );
-        })}
-        <ListItem key={"img row height"}>
-          <ListItemIcon>
-            <HeightIcon />
-          </ListItemIcon>
-          <Slider
-            aria-label="Image Row Height"
-            value={props.imgRowHeight}
-            onChange={(_, v) => {
-              props.setImgRowHeight(v as number);
-            }}
-            min={100}
-            max={300}
-            valueLabelDisplay="auto"
-          />
-        </ListItem>
+            )}
+          </ListItem>
+        ))}
       </List>
       <Divider />
       <List>
@@ -405,8 +473,74 @@ const MyDrawerMenu = (props: MyDrawerMenuProps) => {
                 }
               />
             }
-            label={"footer"}
+            label={t("drawer.footer")}
           />
+        </ListItem>
+        <ListItem key="page number item">
+          <ListItemIcon>
+            <NumbersIcon />
+          </ListItemIcon>
+          <FormControlLabel
+            control={
+              <Switch
+                checked={props.pageNumberVisibility}
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                  props.setPageNumberVisibility(event.target.checked);
+                }}
+              />
+            }
+            label={t("drawer.pageNumber")}
+          />
+        </ListItem>
+      </List>
+
+      <Divider />
+      {/* link to the source code; the text is hidden when the drawer is folded */}
+      <List>
+        <ListItem key="language">
+          <ListItemIcon>
+            <TranslateIcon />
+          </ListItemIcon>
+          {props.open ? (
+            <ToggleButtonGroup
+              exclusive
+              size="small"
+              aria-label={t("drawer.language")}
+              value={lang}
+              onChange={(_, v) => {
+                if (v) {
+                  setLang(v);
+                }
+              }}
+            >
+              <ToggleButton value="ja">日本語</ToggleButton>
+              <ToggleButton value="en">English</ToggleButton>
+            </ToggleButtonGroup>
+          ) : null}
+        </ListItem>
+        <ListItem key="github repository">
+          <ListItemIcon>
+            <Link
+              href={REPOSITORY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              color="inherit"
+              aria-label={t("drawer.github")}
+              sx={{ display: "flex" }}
+            >
+              <GitHubIcon />
+            </Link>
+          </ListItemIcon>
+          {props.open ? (
+            <Link
+              href={REPOSITORY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              underline="hover"
+            >
+              {t("drawer.github")}
+            </Link>
+          ) : null}
         </ListItem>
       </List>
     </Drawer>

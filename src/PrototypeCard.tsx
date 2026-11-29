@@ -7,17 +7,24 @@ import {
   Stack,
   Typography,
   Box,
-  ImageList,
-  ImageListItem,
+  Divider,
 } from "@mui/material";
 
 import Footer from "./Footer";
+import { useLang } from "./i18n";
 import MyAppBar from "./MyAppBar";
+import { PAGE_HEIGHT } from "./PrintStyles";
 
 import craft_materials from "./assets/craft-materials.json";
 
 // icons
 import TagIcon from "@mui/icons-material/Tag";
+import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
+import CameraAltIcon from "@mui/icons-material/CameraAltOutlined";
+import TouchAppIcon from "@mui/icons-material/TouchAppOutlined";
+import PanToolIcon from "@mui/icons-material/PanToolOutlined";
+import VideocamIcon from "@mui/icons-material/VideocamOutlined";
+import ShareIcon from "@mui/icons-material/ShareOutlined";
 
 // const CardContentNoPadding = styled(CardContent)(`
 //     padding-left: 1;
@@ -28,51 +35,6 @@ import TagIcon from "@mui/icons-material/Tag";
 //         padding-bottom: 0;
 //     }
 // `);
-
-function MyImageList(props: {
-  images: string[];
-  visible: boolean[];
-  rowHeight: number;
-}) {
-  const images: string[] = props.images;
-
-  if (images.length < 1) {
-    return <></>;
-  }
-
-  const imageTitle = (name: string) => {
-    const s = name.split("/");
-    return s[s.length - 1];
-  };
-
-  const imageItems = images
-    .map((img, i) => {
-      return props.visible[i]
-        ? { img: img, title: imageTitle(img) }
-        : undefined;
-    })
-    .filter((e) => e);
-
-  const numCols = 2;
-  const numRows = Math.ceil(imageItems.length / numCols);
-  const listHeight = props.rowHeight * numRows + 10; // 10 is margin
-  // const listHeight =
-
-  return (
-    <ImageList
-      sx={{ height: listHeight }}
-      cols={2}
-      rowHeight={props.rowHeight}
-      variant="quilted"
-    >
-      {imageItems.map((item, i) => (
-        <ImageListItem key={`list-img-item-${i + 1}`}>
-          <img src={`${item?.img}`} alt={item?.title} loading="lazy" />
-        </ImageListItem>
-      ))}
-    </ImageList>
-  );
-}
 
 const DevelopingStatusBadge = (props: { status: number }) => {
   // （1:アイデア, 2:開発中, 3:完成, 4:供養）
@@ -171,9 +133,108 @@ const GoodCountBadge = (props: { count: number }) => {
   );
 };
 
+const AwardBadge = (props: { award: string }) => (
+  <Chip
+    size="small"
+    icon={<EmojiEventsIcon />}
+    label={props.award}
+    sx={{
+      color: "#ffffff",
+      backgroundColor: "#c28a00",
+      "& .MuiChip-icon": { color: "#ffffff" },
+    }}
+  />
+);
+
+// "photo OK" / "touch NG" ...: icon over text, as large as the QR code
+// (--s, set by the region the icons are in, shrinks to fit the page).
+// green when allowed; red with a slash over the icon when not (also readable in B/W);
+// "ask" (ask the staff) is orange without a slash
+const ViewingRuleIcon = (props: {
+  icon: React.ReactElement;
+  name: string;
+  status: "ok" | "ng" | "ask";
+  // some glyphs are not centered in their 24x24 box (hand, share ...):
+  // shift [x, y] in the units of the box to center them in the circle
+  shift?: [number, number];
+}) => {
+  const { t } = useLang();
+  const color =
+    props.status === "ok"
+      ? "success.main"
+      : props.status === "ng"
+        ? "error.main"
+        : "warning.dark";
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        // the gap between the circle and the text (counted in the height reserved below)
+        gap: "3mm",
+        width: "max(var(--s), 27mm)",
+        color,
+      }}
+    >
+      <Box
+        sx={{
+          position: "relative",
+          display: "flex",
+          width: "var(--s)",
+          height: "var(--s)",
+          boxSizing: "border-box",
+          // a round sign: the icon in a circle
+          border: "1mm solid currentColor",
+          borderRadius: "50%",
+          padding: "calc(var(--s) * 0.2)",
+          "& > svg": {
+            width: "100%",
+            height: "100%",
+            transform: `translate(${((props.shift?.[0] ?? 0) / 24) * 100}%, ${((props.shift?.[1] ?? 0) / 24) * 100}%)`,
+          },
+          ...(props.status !== "ng"
+            ? {}
+            : {
+                "&::after": {
+                  content: '""',
+                  position: "absolute",
+                  left: "6%",
+                  top: "50%",
+                  width: "88%",
+                  height: "1.5mm",
+                  backgroundColor: "currentColor",
+                  border: "0.6mm solid #ffffff",
+                  boxSizing: "content-box",
+                  marginTop: "-1.35mm",
+                  transform: "rotate(-45deg)",
+                },
+              }),
+        }}
+      >
+        {props.icon}
+      </Box>
+      {/* two lines: what, then OK / ask staff / NG */}
+      <Typography
+        variant="body2"
+        component="div"
+        sx={{ fontWeight: 700, lineHeight: 1.2, textAlign: "center" }}
+      >
+        {props.name}
+        <br />
+        {props.status === "ok"
+          ? "OK"
+          : props.status === "ask"
+            ? t("rule.ask")
+            : "NG"}
+      </Typography>
+    </Box>
+  );
+};
+
 const CraftMaterialChip = (props: { material: string }) => {
   const m = craft_materials.craft_materials.find((e) =>
-    props.material.includes(e.material)
+    props.material.includes(e.material),
   );
 
   // m is undefined -> token icon
@@ -216,13 +277,13 @@ function PrototypeCard(props: {
   prototypeData: PrototypeData;
   //   visibility
   featuredImgVisibility: boolean;
-  imgsVisibility: boolean[];
   viewCounterVisibility?: boolean;
   goodCounterVisibility?: boolean;
+  awardVisibility?: boolean;
+  cardDate?: string; // "YYYY-MM-DD": when the card was made (data fetched)
+  viewingRules?: ViewingRules;
   footerVisibility?: boolean;
   // imageList row height
-  imgRowHeight: number;
-  mainImageIdx: number;
 }) {
   // notification card
   const prototypeData = props.prototypeData;
@@ -239,27 +300,41 @@ function PrototypeCard(props: {
     />
   ));
 
+  const { t } = useLang();
+  const viewingRules = props.viewingRules;
+
+  // QR code at the bottom of the cover (vector, so it stays sharp in print)
+  const page_url = `https://protopedia.net/prototype/${prototypeData.prototype_id}`;
+  const qr_code_url = `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(page_url)}&size=256x256&format=svg&color=1e1e1e&qzone=1`;
+
   return (
-    <Card variant="outlined" sx={{ alignContent: "end" }}>
-      <MyAppBar prototype_id={props.prototypeData.prototype_id} />
+    // the first page is a cover: the card fills the page even if the content is short.
+    // A bit shorter than the printable height so that it never spills to a 2nd page.
+    <Card
+      variant="outlined"
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        minHeight: `calc(${PAGE_HEIGHT} - 4mm)`,
+      }}
+    >
+      <MyAppBar />
 
       <CardMedia
         component="img"
-        image={
-          prototypeData.images.length > 0
-            ? prototypeData.images[props.mainImageIdx]
-            : ""
-        }
+        className="feature-img"
+        image={prototypeData.main_img}
         title="featured image"
         sx={{
           display:
-            0 <= props.mainImageIdx &&
-            props.mainImageIdx < props.prototypeData.images.length
+            props.featuredImgVisibility && prototypeData.main_img
               ? "block"
               : "none",
         }}
       />
-      <CardContent>
+      <CardContent
+        sx={{ flexGrow: 1, display: "flex", flexDirection: "column" }}
+      >
         <Typography variant="h5" component="div">
           {prototypeData.name}
         </Typography>
@@ -280,20 +355,158 @@ function PrototypeCard(props: {
           </Stack>
         </Box>
 
+        {/* awards: only when the prototype has any */}
+        {props.awardVisibility && prototypeData.awards.length > 0 ? (
+          <Stack
+            direction="row"
+            useFlexGap
+            flexWrap="wrap"
+            spacing={0.5}
+            sx={{ mb: 1 }}
+          >
+            {prototypeData.awards.map((award) => (
+              <AwardBadge award={award} key={`award-${award}`} />
+            ))}
+          </Stack>
+        ) : null}
+
         <Typography variant="body2" color="text.secondary">
           {prototypeData.summary}
         </Typography>
 
-        <MyImageList
-          images={prototypeData.images}
-          visible={props.imgsVisibility}
-          rowHeight={props.imgRowHeight}
-        />
+        {/* materials and tags are separate paragraphs */}
+        {material_chips.length > 0 ? (
+          <Stack
+            direction="row"
+            useFlexGap
+            flexWrap="wrap"
+            spacing={1}
+            sx={{ mt: 2 }}
+          >
+            {material_chips}
+          </Stack>
+        ) : null}
+        {tag_chips.length > 0 ? (
+          <Stack
+            direction="row"
+            useFlexGap
+            flexWrap="wrap"
+            spacing={1}
+            sx={{ mt: material_chips.length > 0 ? 1 : 2 }}
+          >
+            {tag_chips}
+          </Stack>
+        ) : null}
 
-        <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1}>
-          {material_chips}
-          {tag_chips}
-        </Stack>
+        {/* viewing rules: they take the space left on the cover (the cover is
+            one A4 page) and shrink with it. container-type: size makes the region
+            take only the free height, which --s (the icon size) is derived from. */}
+        <Box
+          sx={{
+            flex: "1 1 0",
+            // never smaller than the icons at the minimum icon size (12mm + text + padding);
+            // when the rest of the cover leaves less room, the cover grows instead of overlapping
+            minHeight: viewingRules?.visible ? "calc(12mm + 14mm + 16px)" : 0,
+            pt: 2,
+            display: "flex",
+            alignItems: "flex-end",
+            containerType: "size",
+            // the icon: at most the size of the QR code, minus the text under it
+            // and the gaps between the icons
+            "--s": `clamp(12mm, min(32mm, calc(100cqh - 14mm), calc((100cqw - 12mm) / 5)), 32mm)`,
+          }}
+        >
+          {viewingRules?.visible ? (
+            <Stack
+              direction="row"
+              spacing={1}
+              alignItems="flex-start"
+              justifyContent="space-evenly"
+              sx={{ width: "100%" }}
+            >
+              <ViewingRuleIcon
+                icon={<CameraAltIcon />}
+                shift={[0, 0.2]}
+                name={t("rule.photo")}
+                status={viewingRules.photo ? "ok" : "ng"}
+              />
+              <ViewingRuleIcon
+                icon={<VideocamIcon />}
+                name={t("rule.video")}
+                status={viewingRules.video ? "ok" : "ng"}
+              />
+              <ViewingRuleIcon
+                icon={<PanToolIcon />}
+                shift={[-0.8, 0.1]}
+                name={t("rule.touch")}
+                status={viewingRules.touch}
+              />
+              <ViewingRuleIcon
+                icon={<TouchAppIcon />}
+                shift={[0, 0.2]}
+                name={t("rule.try")}
+                status={viewingRules.try}
+              />
+              <ViewingRuleIcon
+                icon={<ShareIcon />}
+                shift={[-0.7, 0]}
+                name={t("rule.sns")}
+                status={viewingRules.sns ? "ok" : "ng"}
+              />
+            </Stack>
+          ) : null}
+        </Box>
+
+        {/* bottom of the cover: QR code to the prototype page, URL and dates */}
+        <Box sx={{ pt: 2 }}>
+          <Divider sx={{ mb: 2 }} />
+          <Stack direction="row" spacing={2} alignItems="flex-end">
+            <Box
+              component="img"
+              alt="QR code to the prototype page"
+              src={qr_code_url}
+              sx={{ width: "32mm", height: "32mm", flexShrink: 0 }}
+            />
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                component="div"
+              >
+                {t("card.qr")}
+              </Typography>
+              <Typography
+                variant="body2"
+                component="div"
+                sx={{ wordBreak: "break-all" }}
+              >
+                {page_url}
+              </Typography>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                component="div"
+              >
+                {[
+                  [t("card.updated"), prototypeData.update_at],
+                  [t("card.released"), prototypeData.release_at],
+                ]
+                  .filter(([, v]) => v)
+                  .map(([k, v]) => `${k}: ${v.slice(0, 10)}`)
+                  .join(" · ")}
+              </Typography>
+              {props.cardDate ? (
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  component="div"
+                >
+                  {t("card.cardCreated")}: {props.cardDate}
+                </Typography>
+              ) : null}
+            </Box>
+          </Stack>
+        </Box>
       </CardContent>
 
       {props.footerVisibility ? <Footer /> : null}
