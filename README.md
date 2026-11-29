@@ -33,6 +33,9 @@ The images `image1`-`image5` and the system image (`systemImage`) of API Ver 1.0
 
 - The figure of the system structure can not be fetched, so the system structure card has no figure.
 - Images written in the markdown text (the system description and the story) are shown as they are.
+- Long texts may be cut off. In the prototype #3124 the system description returned by the API ended at its 2000th character, in the middle of an image link, although the ProtoPedia page shows the whole text (3860 characters).
+  Contents after the cut (images, diagrams such as [mermaid.ink](https://mermaid.ink) ones, and so on) are not shown.
+  Put important figures near the beginning of the text.
 
 ## Notes
 
